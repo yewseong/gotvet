@@ -1,0 +1,6 @@
+{
+  "name": "[PLATFORM NAME] — 5-Year Projection Simulator",
+  "description": "Investor-grade 5-year revenue, cost, cash and funding projection simulator for TVET placement and PTPK repayment platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

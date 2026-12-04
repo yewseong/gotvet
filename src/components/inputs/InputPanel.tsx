@@ -1,0 +1,823 @@
+import React, { useState } from 'react';
+import { ChevronDown, ChevronRight, RotateCcw } from 'lucide-react';
+import { DEFAULTS } from '../../engine/engine';
+import { SimulationInputs } from '../../engine/types';
+import { SliderWithInput } from './SliderWithInput';
+import { YearGridInput } from './YearGridInput';
+import { InfoTooltip } from './InfoTooltip';
+
+interface InputPanelProps {
+  inputs: SimulationInputs;
+  onChange: (newInputs: SimulationInputs) => void;
+  onReset: () => void;
+}
+
+export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onReset }) => {
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    growth: true,
+    students: true,
+    pricing: true,
+    repayment: false,
+    reactivation: false,
+    team: false,
+    operating: false,
+    build: false,
+  });
+
+  const toggleSection = (section: string) => {
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  const updateRevenue = <K extends keyof SimulationInputs['revenue']>(
+    key: K,
+    val: SimulationInputs['revenue'][K]
+  ) => {
+    onChange({
+      ...inputs,
+      revenue: {
+        ...inputs.revenue,
+        [key]: val,
+      },
+    });
+  };
+
+  const updateCosts = <K extends keyof SimulationInputs['costs']>(
+    key: K,
+    val: SimulationInputs['costs'][K]
+  ) => {
+    onChange({
+      ...inputs,
+      costs: {
+        ...inputs.costs,
+        [key]: val,
+      },
+    });
+  };
+
+  const updateBuild = <K extends keyof SimulationInputs['build']>(
+    key: K,
+    val: SimulationInputs['build'][K]
+  ) => {
+    onChange({
+      ...inputs,
+      build: {
+        ...inputs.build,
+        [key]: val,
+      },
+    });
+  };
+
+  const centreTargetsWarning = inputs.revenue.centreTargets.some((val, idx) => {
+    if (idx === 0) return false;
+    return val < inputs.revenue.centreTargets[idx - 1];
+  })
+    ? 'Note: Active centres decrease year-over-year, treated as centre exits.'
+    : undefined;
+
+  return (
+    <div className="flex h-full flex-col bg-[#f5f5f7] dark:bg-[#161617] border-r border-black/[0.06] dark:border-white/[0.08]">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-3.5 dark:border-white/[0.08] bg-white/50 dark:bg-[#1c1c1e]/50 backdrop-blur-md">
+        <div>
+          <h2 className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight">
+            Drivers & Assumptions
+          </h2>
+          <p className="text-[11px] text-[#86868b]">
+            Adjust growth, unit pricing, cohorts & costs
+          </p>
+        </div>
+        <button
+          onClick={onReset}
+          className="flex items-center gap-1 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#2c2c2e] px-2.5 py-1 text-xs font-medium text-[#1d1d1f] hover:bg-black/[0.04] dark:text-[#f5f5f7] dark:hover:bg-white/[0.08] transition-all active:scale-95"
+          title="Reset all drivers to Base spreadsheet defaults"
+        >
+          <RotateCcw className="w-3 h-3 text-[#86868b]" />
+          <span>Reset</span>
+        </button>
+      </div>
+
+      {/* Scrollable sections */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+        {/* 1. Growth */}
+        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+          <button
+            onClick={() => toggleSection('growth')}
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+          >
+            <span>1. Growth & TVET Network</span>
+            {openSections.growth ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+          </button>
+          {openSections.growth && (
+            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+              <SliderWithInput
+                label="Centres Month 1"
+                value={inputs.revenue.centresMonth1}
+                defaultValue={DEFAULTS.revenue.centresMonth1}
+                min={0}
+                max={20}
+                step={1}
+                unit="centres"
+                tooltip="Centres joining in month 1 of operations"
+                onChange={(v) => updateRevenue('centresMonth1', v)}
+              />
+              <YearGridInput
+                label="Active Centres Year-End (Y1-Y5)"
+                values={inputs.revenue.centreTargets}
+                defaultValues={DEFAULTS.revenue.centreTargets}
+                min={0}
+                max={300}
+                step={1}
+                unit="centres"
+                tooltip="About 22% of the ~306 active PTPK centres in Malaysia by Year 5 (70 centres)"
+                warning={centreTargetsWarning}
+                onChange={(vals) => updateRevenue('centreTargets', vals)}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* 2. Students & Repayment */}
+        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+          <button
+            onClick={() => toggleSection('students')}
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+          >
+            <span>2. Students & Repayment Cohorts</span>
+            {openSections.students ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+          </button>
+          {openSections.students && (
+            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+              <SliderWithInput
+                label="Students Per Intake"
+                value={inputs.revenue.studentsPerIntake}
+                defaultValue={DEFAULTS.revenue.studentsPerIntake}
+                min={10}
+                max={150}
+                step={1}
+                unit="students"
+                tooltip="Based on PTPK data: ~22,000 loans approved Jan–Aug 2025 across ~306 active centres (~105-110 new students/centre/year)"
+                onChange={(v) => updateRevenue('studentsPerIntake', v)}
+              />
+
+              <div className="py-2.5 border-b border-black/[0.04] dark:border-white/[0.04] flex items-center justify-between text-xs">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">Intakes Per Year</span>
+                  <InfoTooltip text="Fixed at 2 intakes/year in v1 model specification" />
+                </div>
+                <span className="font-mono-numbers text-[#86868b] font-medium bg-black/[0.04] dark:bg-white/[0.08] px-2.5 py-0.5 rounded-full text-xs">
+                  2 (Locked in v1)
+                </span>
+              </div>
+
+              <SliderWithInput
+                label="Programme Length"
+                value={inputs.revenue.programmeMonths}
+                defaultValue={DEFAULTS.revenue.programmeMonths}
+                min={6}
+                max={36}
+                step={6}
+                unit="months"
+                tooltip="Programme duration before completion (must be multiple of 6 months)"
+                onChange={(v) => updateRevenue('programmeMonths', v)}
+              />
+
+              <SliderWithInput
+                label="Grace Period"
+                value={inputs.revenue.graceMonths}
+                defaultValue={DEFAULTS.revenue.graceMonths}
+                min={0}
+                max={12}
+                step={6}
+                unit="months"
+                tooltip="PTPK school leavers start repaying 6 months after completing"
+                onChange={(v) => updateRevenue('graceMonths', v)}
+              />
+
+              <SliderWithInput
+                label="Completion Rate"
+                value={inputs.revenue.completionRate}
+                defaultValue={DEFAULTS.revenue.completionRate}
+                min={50}
+                max={100}
+                step={1}
+                unit="%"
+                isPercent={true}
+                tooltip="Share of students who finish programme successfully"
+                onChange={(v) => updateRevenue('completionRate', v)}
+              />
+
+              <SliderWithInput
+                label="PTPK Loan Share"
+                value={inputs.revenue.ptpkShare}
+                defaultValue={DEFAULTS.revenue.ptpkShare}
+                min={0}
+                max={100}
+                step={1}
+                unit="%"
+                isPercent={true}
+                tooltip="Share of enrolled students funded via PTPK loans"
+                onChange={(v) => updateRevenue('ptpkShare', v)}
+              />
+
+              <SliderWithInput
+                label="Monthly Instalment"
+                value={inputs.revenue.instalment}
+                defaultValue={DEFAULTS.revenue.instalment}
+                min={50}
+                max={400}
+                step={5}
+                unit="RM"
+                tooltip="Average loan ~RM15,500 repaid over up to 120 months at 3% admin charge"
+                onChange={(v) => updateRevenue('instalment', v)}
+              />
+
+              <SliderWithInput
+                label="Past Cohorts Brought"
+                value={inputs.revenue.pastCohorts}
+                defaultValue={DEFAULTS.revenue.pastCohorts}
+                min={0}
+                max={4}
+                step={1}
+                unit="cohorts"
+                tooltip="Past cohorts already in repayment brought on when a centre joins (max 4)"
+                onChange={(v) => updateRevenue('pastCohorts', v)}
+              />
+
+              <SliderWithInput
+                label="Alumni Repayment Factor"
+                value={inputs.revenue.alumniFactor}
+                defaultValue={DEFAULTS.revenue.alumniFactor}
+                min={0}
+                max={100}
+                step={5}
+                unit="%"
+                isPercent={true}
+                tooltip="Repayment-rate discount factor for past graduates already in repayment"
+                onChange={(v) => updateRevenue('alumniFactor', v)}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* 3. Pricing & Monetization */}
+        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+          <button
+            onClick={() => toggleSection('pricing')}
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+          >
+            <span>3. Pricing & Monetization</span>
+            {openSections.pricing ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+          </button>
+          {openSections.pricing && (
+            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+              <SliderWithInput
+                label="Base Collection Fee Rate"
+                value={inputs.revenue.baseFeeRate}
+                defaultValue={DEFAULTS.revenue.baseFeeRate}
+                min={0}
+                max={15}
+                step={0.5}
+                unit="%"
+                isPercent={true}
+                tooltip="5% of all loan repayments collected through the platform (paid by PTPK)"
+                onChange={(v) => updateRevenue('baseFeeRate', v)}
+              />
+
+              <SliderWithInput
+                label="Uplift Fee Rate"
+                value={inputs.revenue.upliftFeeRate}
+                defaultValue={DEFAULTS.revenue.upliftFeeRate}
+                min={0}
+                max={40}
+                step={1}
+                unit="%"
+                isPercent={true}
+                tooltip="15% of loan repayments collected above baseline rate (paid by PTPK)"
+                onChange={(v) => updateRevenue('upliftFeeRate', v)}
+              />
+
+              {/* Centre Pricing Model Toggle */}
+              <div className="py-2.5 border-b border-black/[0.04] dark:border-white/[0.04]">
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                    Centre Pricing Model
+                  </span>
+                  <InfoTooltip text="Choose between flat monthly software fee per active centre or per-enrolled-student fee" />
+                </div>
+                <div className="grid grid-cols-2 gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08]">
+                  <button
+                    type="button"
+                    onClick={() => updateRevenue('centrePricing', 1)}
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
+                      inputs.revenue.centrePricing === 1
+                        ? 'bg-white text-[#1d1d1f] shadow-xs dark:bg-[#323236] dark:text-white'
+                        : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white'
+                    }`}
+                  >
+                    Flat RM/Month
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateRevenue('centrePricing', 2)}
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
+                      inputs.revenue.centrePricing === 2
+                        ? 'bg-white text-[#1d1d1f] shadow-xs dark:bg-[#323236] dark:text-white'
+                        : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white'
+                    }`}
+                  >
+                    Per New Student
+                  </button>
+                </div>
+              </div>
+
+              {inputs.revenue.centrePricing === 1 ? (
+                <SliderWithInput
+                  label="Flat Centre Fee"
+                  value={inputs.revenue.flatCentreFee}
+                  defaultValue={DEFAULTS.revenue.flatCentreFee}
+                  min={0}
+                  max={5000}
+                  step={50}
+                  unit="RM/mo"
+                  tooltip="Fixed monthly fee charged per active TVET centre"
+                  onChange={(v) => updateRevenue('flatCentreFee', v)}
+                />
+              ) : (
+                <SliderWithInput
+                  label="Fee Per New PTPK Student"
+                  value={inputs.revenue.perStudentFee}
+                  defaultValue={DEFAULTS.revenue.perStudentFee}
+                  min={0}
+                  max={500}
+                  step={5}
+                  unit="RM"
+                  tooltip="Fee per new PTPK-funded student enrolled (RM110 default)"
+                  onChange={(v) => updateRevenue('perStudentFee', v)}
+                />
+              )}
+
+              <SliderWithInput
+                label="Placement Fee"
+                value={inputs.revenue.placementFee}
+                defaultValue={DEFAULTS.revenue.placementFee}
+                min={0}
+                max={2000}
+                step={50}
+                unit="RM/hire"
+                tooltip="RM500 per graduate placed into employer jobs (paid by employers)"
+                onChange={(v) => updateRevenue('placementFee', v)}
+              />
+
+              <SliderWithInput
+                label="Graduate Placement Rate"
+                value={inputs.revenue.placedShare}
+                defaultValue={DEFAULTS.revenue.placedShare}
+                min={0}
+                max={100}
+                step={1}
+                unit="%"
+                isPercent={true}
+                tooltip="Share of TVET graduates placed in jobs with payroll deduction (default 85%)"
+                onChange={(v) => updateRevenue('placedShare', v)}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* 4. Stepped Baseline & Repayment */}
+        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+          <button
+            onClick={() => toggleSection('repayment')}
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+          >
+            <span>4. Stepped Baseline & Repayment</span>
+            {openSections.repayment ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+          </button>
+          {openSections.repayment && (
+            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04] text-xs">
+              <p className="text-[11px] text-[#86868b] py-2">
+                Contractual stepped baseline (42% / 37% / 32%) vs platform performance rate
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[11px]">
+                  <thead>
+                    <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-[#86868b]">
+                      <th className="py-1">Year</th>
+                      <th className="py-1 text-right">Baseline</th>
+                      <th className="py-1 text-right">Platform</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.04] dark:divide-white/[0.04] font-mono-numbers">
+                    {[0, 1, 2, 3, 4, 5].map((idx) => {
+                      const yrLabel = idx === 5 ? 'Yr 6+' : `Yr ${idx + 1}`;
+                      return (
+                        <tr key={idx}>
+                          <td className="py-1.5 font-sans text-[#1d1d1f] dark:text-[#f5f5f7]">
+                            {yrLabel}
+                          </td>
+                          <td className="py-1.5 text-right">
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              step={1}
+                              value={+(inputs.revenue.baseline[idx] * 100).toFixed(0)}
+                              onChange={(e) => {
+                                const next = [...inputs.revenue.baseline] as [
+                                  number,
+                                  number,
+                                  number,
+                                  number,
+                                  number,
+                                  number,
+                                ];
+                                next[idx] = parseFloat(e.target.value) / 100;
+                                updateRevenue('baseline', next);
+                              }}
+                              className="w-14 rounded-lg border border-black/[0.1] bg-[#f5f5f7] px-1 py-0.5 text-right text-xs dark:bg-[#2c2c2e] dark:border-white/[0.14]"
+                            />
+                            <span className="ml-1 text-[#86868b]">%</span>
+                          </td>
+                          <td className="py-1.5 text-right">
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              step={1}
+                              value={+(inputs.revenue.platformRate[idx] * 100).toFixed(0)}
+                              onChange={(e) => {
+                                const next = [...inputs.revenue.platformRate] as [
+                                  number,
+                                  number,
+                                  number,
+                                  number,
+                                  number,
+                                  number,
+                                ];
+                                next[idx] = parseFloat(e.target.value) / 100;
+                                updateRevenue('platformRate', next);
+                              }}
+                              className="w-14 rounded-lg border border-black/[0.1] bg-[#f5f5f7] px-1 py-0.5 text-right text-xs font-semibold text-[#0071e3] dark:bg-[#2c2c2e] dark:border-white/[0.14]"
+                            />
+                            <span className="ml-1 text-[#86868b]">%</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 5. Reactivation */}
+        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+          <button
+            onClick={() => toggleSection('reactivation')}
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+          >
+            <span>5. Reactivation of Non-Paying Borrowers</span>
+            {openSections.reactivation ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+          </button>
+          {openSections.reactivation && (
+            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+              <SliderWithInput
+                label="Reactivation Fee Rate"
+                value={inputs.revenue.reactivationFeeRate}
+                defaultValue={DEFAULTS.revenue.reactivationFeeRate}
+                min={0}
+                max={40}
+                step={1}
+                unit="%"
+                isPercent={true}
+                tooltip="20% fee on repayments from PTPK's existing non-paying borrowers enrolled on payroll deduction"
+                onChange={(v) => updateRevenue('reactivationFeeRate', v)}
+              />
+              <YearGridInput
+                label="Paying Reactivated Borrowers (Y1-Y5)"
+                values={inputs.revenue.reactivatedTargets}
+                defaultValues={DEFAULTS.revenue.reactivatedTargets}
+                min={0}
+                max={50000}
+                step={50}
+                unit="borrowers"
+                tooltip="About 2% of PTPK's ~200,000 non-paying borrowers reactivated by Y5 (4,000 borrowers)"
+                onChange={(vals) => updateRevenue('reactivatedTargets', vals)}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* 6. Team & Staff Plan */}
+        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+          <button
+            onClick={() => toggleSection('team')}
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+          >
+            <span>6. Team & Headcount Plan</span>
+            {openSections.team ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+          </button>
+          {openSections.team && (
+            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04] text-xs">
+              <SliderWithInput
+                label="Employer Statutory Rate"
+                value={inputs.costs.statutoryRate}
+                defaultValue={DEFAULTS.costs.statutoryRate}
+                min={0}
+                max={30}
+                step={1}
+                unit="%"
+                isPercent={true}
+                tooltip="EPF, SOCSO, and EIS employer statutory contributions (default 15%)"
+                onChange={(v) => updateCosts('statutoryRate', v)}
+              />
+
+              <YearGridInput
+                label="Founder & Tech Market Pay Phase-In"
+                values={inputs.costs.marketPayPhaseIn}
+                defaultValues={DEFAULTS.costs.marketPayPhaseIn}
+                isPercent={true}
+                step={5}
+                unit="%"
+                tooltip="Phase-in rate (0%, 50%, 100%, 100%, 100%) applied to first 5 tech & founder roles' market cost"
+                onChange={(vals) => updateCosts('marketPayPhaseIn', vals)}
+              />
+
+              <div className="mt-3">
+                <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] block mb-1">
+                  Role Headcount & Salary Matrix
+                </span>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-[11px] text-left">
+                    <thead>
+                      <tr className="border-b border-black/[0.06] text-[#86868b]">
+                        <th className="py-1">Role</th>
+                        <th className="py-1 text-right">Paid</th>
+                        <th className="py-1 text-right">Market</th>
+                        <th className="py-1 text-center">Y1-Y5</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black/[0.04] font-mono-numbers">
+                      {inputs.costs.roles.map((role, rIdx) => (
+                        <tr key={rIdx}>
+                          <td className="py-1.5 font-sans pr-2 max-w-[120px] truncate" title={role.name}>
+                            {role.name}
+                            {role.field && <span className="ml-1 text-[9px] text-[#0071e3]">(field)</span>}
+                          </td>
+                          <td className="py-1.5 text-right">
+                            <input
+                              type="number"
+                              min={0}
+                              max={50000}
+                              step={500}
+                              value={role.salary}
+                              onChange={(e) => {
+                                const nextRoles = [...inputs.costs.roles];
+                                nextRoles[rIdx] = { ...role, salary: parseFloat(e.target.value) || 0 };
+                                updateCosts('roles', nextRoles);
+                              }}
+                              className="w-14 rounded-lg border border-black/[0.1] px-1 py-0.5 text-right text-xs bg-[#f5f5f7] dark:bg-[#2c2c2e]"
+                            />
+                          </td>
+                          <td className="py-1.5 text-right">
+                            <input
+                              type="number"
+                              min={0}
+                              max={50000}
+                              step={500}
+                              value={role.market}
+                              disabled={rIdx >= 5}
+                              onChange={(e) => {
+                                const nextRoles = [...inputs.costs.roles];
+                                nextRoles[rIdx] = { ...role, market: parseFloat(e.target.value) || 0 };
+                                updateCosts('roles', nextRoles);
+                              }}
+                              className={`w-14 rounded-lg border border-black/[0.1] px-1 py-0.5 text-right text-xs bg-[#f5f5f7] dark:bg-[#2c2c2e] ${
+                                rIdx >= 5 ? 'opacity-30 bg-black/[0.02]' : ''
+                              }`}
+                            />
+                          </td>
+                          <td className="py-1.5 text-center">
+                            <div className="flex items-center justify-center gap-0.5">
+                              {role.heads.map((h, hIdx) => (
+                                <input
+                                  key={hIdx}
+                                  type="number"
+                                  min={0}
+                                  max={30}
+                                  step={1}
+                                  value={h}
+                                  onChange={(e) => {
+                                    const nextHeads = [...role.heads] as [
+                                      number,
+                                      number,
+                                      number,
+                                      number,
+                                      number,
+                                    ];
+                                    nextHeads[hIdx] = parseInt(e.target.value) || 0;
+                                    const nextRoles = [...inputs.costs.roles];
+                                    nextRoles[rIdx] = { ...role, heads: nextHeads };
+                                    updateCosts('roles', nextRoles);
+                                  }}
+                                  className="w-6 rounded border border-black/[0.08] py-0.5 text-center text-[10px] bg-[#f5f5f7] dark:bg-[#2c2c2e]"
+                                />
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 7. Operating Costs */}
+        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+          <button
+            onClick={() => toggleSection('operating')}
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+          >
+            <span>7. Operating Costs & PTPK Delay</span>
+            {openSections.operating ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+          </button>
+          {openSections.operating && (
+            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+              <SliderWithInput
+                label="PTPK Payment Timing Delay"
+                value={inputs.costs.ptpkPaymentDelayMonths}
+                defaultValue={DEFAULTS.costs.ptpkPaymentDelayMonths}
+                min={0}
+                max={6}
+                step={1}
+                unit="months"
+                tooltip="Government payment timing assumption on collection & reactivation fees (default 2 months)"
+                onChange={(v) => updateCosts('ptpkPaymentDelayMonths', v)}
+              />
+
+              <YearGridInput
+                label="Cloud Hosting & Software Tools"
+                values={inputs.costs.cloudPerMonth}
+                defaultValues={DEFAULTS.costs.cloudPerMonth}
+                unit="RM/mo"
+                step={100}
+                tooltip="Monthly AWS, GCP, SaaS tools expense by year"
+                onChange={(vals) => updateCosts('cloudPerMonth', vals)}
+              />
+
+              <YearGridInput
+                label="Centre Marketing & Events"
+                values={inputs.costs.centreMarketingPerYear}
+                defaultValues={DEFAULTS.costs.centreMarketingPerYear}
+                unit="RM/yr"
+                step={5000}
+                tooltip="Institutional marketing and partner summits"
+                onChange={(vals) => updateCosts('centreMarketingPerYear', vals)}
+              />
+
+              <YearGridInput
+                label="Legal, Audit & Compliance"
+                values={inputs.costs.legalPerYear}
+                defaultValues={DEFAULTS.costs.legalPerYear}
+                unit="RM/yr"
+                step={5000}
+                tooltip="Annual legal, statutory audit, and regulatory fees"
+                onChange={(vals) => updateCosts('legalPerYear', vals)}
+              />
+
+              <YearGridInput
+                label="Referred Share of Active Centres"
+                values={inputs.costs.referredShare}
+                defaultValues={DEFAULTS.costs.referredShare}
+                isPercent={true}
+                step={5}
+                unit="%"
+                tooltip="Share of centres brought via partner referral networks"
+                onChange={(vals) => updateCosts('referredShare', vals)}
+              />
+
+              <YearGridInput
+                label="Sales Commission Per New Centre"
+                values={inputs.costs.salesCommissionPerCentre}
+                defaultValues={DEFAULTS.costs.salesCommissionPerCentre}
+                unit="RM"
+                step={50}
+                tooltip="Commission paid to sales exec per new centre signed"
+                onChange={(vals) => updateCosts('salesCommissionPerCentre', vals)}
+              />
+
+              <YearGridInput
+                label="Student Ads Per Intake Per Centre"
+                values={inputs.costs.adsPerIntakePerCentre}
+                defaultValues={DEFAULTS.costs.adsPerIntakePerCentre}
+                unit="RM"
+                step={100}
+                tooltip="Digital advertising spent per intake per active centre"
+                onChange={(vals) => updateCosts('adsPerIntakePerCentre', vals)}
+              />
+
+              <YearGridInput
+                label="Borrower Messaging & eKYC"
+                values={inputs.costs.messagingPerBorrower}
+                defaultValues={DEFAULTS.costs.messagingPerBorrower}
+                unit="RM/mo"
+                step={0.1}
+                tooltip="WhatsApp/SMS reminder messages and electronic KYC identity checks per borrower"
+                onChange={(vals) => updateCosts('messagingPerBorrower', vals)}
+              />
+
+              <YearGridInput
+                label="Travel Per Field Staff"
+                values={inputs.costs.travelPerFieldStaff}
+                defaultValues={DEFAULTS.costs.travelPerFieldStaff}
+                unit="RM/mo"
+                step={50}
+                tooltip="Travel allowance per field staff role (Sales, Onboarding, Partnerships)"
+                onChange={(vals) => updateCosts('travelPerFieldStaff', vals)}
+              />
+
+              <YearGridInput
+                label="Payment Gateway Processing Fee"
+                values={inputs.costs.paymentFeeRate}
+                defaultValues={DEFAULTS.costs.paymentFeeRate}
+                isPercent={true}
+                step={0.1}
+                unit="%"
+                tooltip="Merchant processing fees on centre payments (default 1.5%)"
+                onChange={(vals) => updateCosts('paymentFeeRate', vals)}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* 8. Platform Build */}
+        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+          <button
+            onClick={() => toggleSection('build')}
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+          >
+            <span>8. Platform Build (Months 1–6)</span>
+            {openSections.build ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+          </button>
+          {openSections.build && (
+            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+              <SliderWithInput
+                label="Build Contingency"
+                value={inputs.build.contingency}
+                defaultValue={DEFAULTS.build.contingency}
+                min={0}
+                max={30}
+                step={5}
+                unit="%"
+                isPercent={true}
+                tooltip="Contingency buffer added to all month 1-6 build expenses"
+                onChange={(v) => updateBuild('contingency', v)}
+              />
+
+              <SliderWithInput
+                label="Tech Lead Salary (Build)"
+                value={inputs.build.techLeadSalary}
+                defaultValue={DEFAULTS.build.techLeadSalary}
+                min={5000}
+                max={25000}
+                step={500}
+                unit="RM/mo"
+                tooltip="Tech lead salary during initial 6-month product build"
+                onChange={(v) => updateBuild('techLeadSalary', v)}
+              />
+
+              <SliderWithInput
+                label="Developer Salary (Build)"
+                value={inputs.build.developerSalary}
+                defaultValue={DEFAULTS.build.developerSalary}
+                min={4000}
+                max={15000}
+                step={500}
+                unit="RM/mo"
+                tooltip="Full-stack developer salary during build"
+                onChange={(v) => updateBuild('developerSalary', v)}
+              />
+
+              <SliderWithInput
+                label="Tech Lead Share (M4-M6)"
+                value={inputs.build.techLeadShareAfterLaunch}
+                defaultValue={DEFAULTS.build.techLeadShareAfterLaunch}
+                min={0}
+                max={50}
+                step={5}
+                unit="%"
+                isPercent={true}
+                tooltip="Share of Tech Lead time allocated in months 4-6 (default 15%)"
+                onChange={(v) => updateBuild('techLeadShareAfterLaunch', v)}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
