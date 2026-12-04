@@ -136,15 +136,23 @@ export default function App() {
         <div className="flex flex-wrap items-center justify-between gap-4 max-w-[1720px] mx-auto">
           {/* Status badge */}
           <div className="flex items-center gap-3 text-xs">
-            <div className="flex items-center gap-1.5 text-accent font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span
-                className="text-ink font-medium"
-                title="Revision 76 validated: Funding needed RM321,043.10 (±0.01), lowest cash month 18, first profitable month 7"
-              >
-                Spreadsheet Revision 76: Exact Match (±0.01 RM)
-              </span>
-            </div>
+            {activeScenario === 'Base' &&
+            Math.abs(simulationResult.kpis.fundingNeeded - 321043.10) <= 0.01 &&
+            simulationResult.kpis.monthOfLowestCash === 18 &&
+            simulationResult.kpis.firstProfitMonth === 7 ? (
+              <div className="flex items-center gap-1.5 text-accent font-medium">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span className="text-ink">Model check: matches spreadsheet (Revision 76)</span>
+              </div>
+            ) : (
+              <div className="text-ink-muted">
+                {activeScenario === 'Conservative'
+                  ? 'Conservative scenario'
+                  : activeScenario === 'Optimistic'
+                  ? 'Optimistic scenario'
+                  : 'Custom scenario: differs from the spreadsheet base case'}
+              </div>
+            )}
             <span className="text-subtle hidden sm:inline">|</span>
             <span className="text-ink-muted hidden sm:inline">
               5-year model · All figures in Ringgit (RM)
