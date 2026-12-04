@@ -240,7 +240,11 @@ export default function App() {
         <main className="flex-1 h-[calc(100vh-93px)] overflow-y-auto px-4 sm:px-8 py-5 space-y-6 max-w-[1720px] mx-auto w-full">
           {/* Key Metrics Strip */}
           <section className="w-full">
-            <KPIRow kpis={simulationResult.kpis} isPresenter={isPresenterMode} />
+            <KPIRow
+              kpis={simulationResult.kpis}
+              isPresenter={isPresenterMode}
+              isSidebarOpen={!isPresenterMode && isSidebarOpen}
+            />
           </section>
 
           {/* Tab 1: Overview & Interactive Charts */}

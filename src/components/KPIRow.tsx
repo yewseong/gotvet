@@ -10,13 +10,18 @@ import {
 interface KPIRowProps {
   kpis: SimulationKPIs;
   isPresenter?: boolean;
+  isSidebarOpen?: boolean;
 }
 
-export const KPIRow: React.FC<KPIRowProps> = ({ kpis, isPresenter = false }) => {
+export const KPIRow: React.FC<KPIRowProps> = ({
+  kpis,
+  isPresenter = false,
+  isSidebarOpen = true,
+}) => {
   const isLoss = kpis.total5YearProfit < 0;
   const fundingNeededLabel =
     kpis.fundingNeeded <= 0
-      ? 'No external funding needed'
+      ? 'None needed'
       : formatCompactCurrency(kpis.fundingNeeded);
 
   const tiles = [
@@ -37,8 +42,8 @@ export const KPIRow: React.FC<KPIRowProps> = ({ kpis, isPresenter = false }) => 
     {
       label: 'Funding Needed',
       value: fundingNeededLabel,
-      fullValue: kpis.fundingNeeded <= 0 ? 'RM0' : formatCurrency(kpis.fundingNeeded, 0),
-      sub: `Trough at Month ${kpis.monthOfLowestCash}`,
+      fullValue: kpis.fundingNeeded <= 0 ? 'No external funding needed' : formatCurrency(kpis.fundingNeeded, 0),
+      sub: kpis.fundingNeeded <= 0 ? 'No external funding needed' : `Trough at Month ${kpis.monthOfLowestCash}`,
       valueColor: kpis.fundingNeeded > 0 ? 'text-[#ff3b30]' : 'text-[#34c759]',
     },
     {
@@ -97,36 +102,51 @@ export const KPIRow: React.FC<KPIRowProps> = ({ kpis, isPresenter = false }) => 
     },
   ];
 
+  // At 1280px with sidebar open (container width ~830px-890px), wrap into 2 rows of 5 tiles each.
+  // When space allows (e.g. at 1920px or container width >= 1420px), all 10 tiles display in one row.
+  const gridLayoutClass = isPresenter
+    ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5 @min-[1420px]:grid-cols-10 min-[1700px]:grid-cols-10'
+    : isSidebarOpen
+    ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5 @min-[1440px]:grid-cols-10 min-[1820px]:grid-cols-10'
+    : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5 @min-[1420px]:grid-cols-10 min-[1500px]:grid-cols-10';
+
   return (
-    <div className="w-full">
-      <div
-        className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-10 gap-3 ${
-          isPresenter ? 'scale-100' : ''
-        }`}
-      >
+    <div className="@container w-full">
+      <div className={`grid ${gridLayoutClass} gap-3`}>
         {tiles.map((tile, idx) => (
           <div
             key={idx}
             className={`group flex flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#1c1c1e] transition-all duration-200 ${
-              isPresenter ? 'p-4 min-h-[115px]' : 'min-h-[102px]'
+              isPresenter ? 'p-4 min-h-[120px]' : 'min-h-[105px]'
             }`}
             title={`${tile.label}: ${tile.fullValue} (${tile.sub})`}
           >
             <div>
-              <div className="flex items-center justify-between text-[11px] font-medium text-[#86868b] tracking-tight">
-                <span className="truncate">{tile.label}</span>
+              {/* Header Label: wraps up to 2 lines with no truncation */}
+              <div className="flex items-start justify-between gap-1 text-[11px] sm:text-xs font-medium text-[#86868b] tracking-tight leading-snug min-h-[2.4em]">
+                <span className="break-words line-clamp-2">{tile.label}</span>
                 {tile.isOptional && (
-                  <span className="text-[9px] text-[#0071e3] font-mono-numbers">extra</span>
+                  <span className="text-[9px] text-[#0071e3] font-mono-numbers shrink-0 ml-0.5 mt-0.5">
+                    extra
+                  </span>
                 )}
               </div>
+
+              {/* Value: stays strictly on one line, never wraps */}
               <div
-                className={`mt-1 font-display font-semibold tracking-tight font-mono-numbers ${tile.valueColor} ${
-                  isPresenter ? 'text-2xl' : 'text-lg xl:text-[21px]'
+                className={`mt-1 font-display font-semibold tracking-tight font-mono-numbers whitespace-nowrap overflow-hidden text-ellipsis ${
+                  tile.valueColor
+                } ${
+                  isPresenter
+                    ? 'text-2xl xl:text-3xl'
+                    : 'text-lg sm:text-xl xl:text-[22px]'
                 }`}
               >
                 {tile.value}
               </div>
             </div>
+
+            {/* Context Subtitle */}
             <div className="mt-1 text-[11px] text-[#86868b] truncate font-sans">
               {tile.sub}
             </div>
