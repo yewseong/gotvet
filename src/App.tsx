@@ -113,8 +113,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] flex flex-col font-sans selection:bg-[#0071e3] selection:text-white dark:bg-[#000000] dark:text-[#f5f5f7]">
-      {/* Apple-Style Navigation Bar */}
+    <div className="min-h-screen bg-bg text-ink flex flex-col font-sans selection:bg-accent selection:text-white">
+      {/* Top Bar */}
       <TopBar
         activeScenario={activeScenario}
         onSelectScenario={handleSelectPreset}
@@ -132,28 +132,28 @@ export default function App() {
       />
 
       {/* Subheader Status & Segmented Tab Navigation */}
-      <div className="w-full border-b border-black/[0.06] bg-white/70 px-4 sm:px-8 py-2.5 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#161617]/70 no-print">
+      <div className="w-full border-b border-subtle bg-surface/80 px-4 sm:px-8 py-2.5 backdrop-blur-md no-print">
         <div className="flex flex-wrap items-center justify-between gap-4 max-w-[1720px] mx-auto">
           {/* Status badge */}
           <div className="flex items-center gap-3 text-xs">
-            <div className="flex items-center gap-1.5 text-[#34c759] font-medium">
+            <div className="flex items-center gap-1.5 text-accent font-medium">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span className="text-[#1d1d1f] dark:text-[#f5f5f7]">Verified against Revision 75</span>
+              <span className="text-ink">Spreadsheet Revision 75: Exact Match (±0.01 RM)</span>
             </div>
-            <span className="text-black/[0.1] dark:text-white/[0.15] hidden sm:inline">|</span>
-            <span className="text-[#86868b] hidden sm:inline">
-              5-year model · All values in Ringgit (RM)
+            <span className="text-subtle hidden sm:inline">|</span>
+            <span className="text-ink-muted hidden sm:inline">
+              5-year model · All figures in Ringgit (RM)
             </span>
           </div>
 
-          {/* Apple Segmented Controls */}
-          <div className="flex items-center gap-1 rounded-full bg-black/[0.05] dark:bg-white/[0.1] p-1 text-xs font-sans">
+          {/* Segmented Controls */}
+          <div className="flex items-center gap-1 rounded-full bg-subtle/60 p-1 text-xs font-sans">
             <button
               onClick={() => setActiveTab('overview')}
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 font-medium transition-all duration-150 ${
                 activeTab === 'overview'
-                  ? 'bg-white text-[#1d1d1f] shadow-xs dark:bg-[#323236] dark:text-white'
-                  : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white'
+                  ? 'bg-accent text-white shadow-xs'
+                  : 'text-ink hover:bg-surface/60'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" />
@@ -163,8 +163,8 @@ export default function App() {
               onClick={() => setActiveTab('tables')}
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 font-medium transition-all duration-150 ${
                 activeTab === 'tables'
-                  ? 'bg-white text-[#1d1d1f] shadow-xs dark:bg-[#323236] dark:text-white'
-                  : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white'
+                  ? 'bg-accent text-white shadow-xs'
+                  : 'text-ink hover:bg-surface/60'
               }`}
             >
               <TableIcon className="w-3.5 h-3.5" />
@@ -174,8 +174,8 @@ export default function App() {
               onClick={() => setActiveTab('sensitivity')}
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 font-medium transition-all duration-150 ${
                 activeTab === 'sensitivity'
-                  ? 'bg-white text-[#1d1d1f] shadow-xs dark:bg-[#323236] dark:text-white'
-                  : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white'
+                  ? 'bg-accent text-white shadow-xs'
+                  : 'text-ink hover:bg-surface/60'
               }`}
             >
               <Activity className="w-3.5 h-3.5" />
@@ -185,8 +185,8 @@ export default function App() {
               onClick={() => setActiveTab('assumptions')}
               className={`flex items-center gap-1.5 rounded-full px-3.5 py-1 font-medium transition-all duration-150 ${
                 activeTab === 'assumptions'
-                  ? 'bg-white text-[#1d1d1f] shadow-xs dark:bg-[#323236] dark:text-white'
-                  : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white'
+                  ? 'bg-accent text-white shadow-xs'
+                  : 'text-ink hover:bg-surface/60'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ export default function App() {
             {isPresenterMode && (
               <button
                 onClick={() => setShowPresenterDrawer(!showPresenterDrawer)}
-                className="flex items-center gap-1.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white px-3 py-1 font-medium shadow-xs transition-all ml-1 active:scale-95"
+                className="flex items-center gap-1.5 rounded-full bg-accent hover:bg-accent-hover text-white px-3 py-1 font-medium shadow-xs transition-all ml-1 active:scale-95"
               >
                 <Sliders className="w-3 h-3" />
                 <span>Adjust Drivers</span>
@@ -211,27 +211,37 @@ export default function App() {
       <div className="flex-1 flex overflow-hidden">
         {/* Left Input Sidebar */}
         {!isPresenterMode && isSidebarOpen && (
-          <aside className="w-[360px] xl:w-[390px] shrink-0 h-[calc(100vh-93px)] overflow-hidden border-r border-black/[0.06] dark:border-white/[0.08] no-print">
-            <InputPanel inputs={inputs} onChange={setInputs} onReset={handleReset} />
+          <aside className="w-[360px] xl:w-[390px] shrink-0 h-[calc(100vh-93px)] overflow-hidden border-r border-subtle no-print">
+            <InputPanel
+              inputs={inputs}
+              onChange={setInputs}
+              onReset={handleReset}
+              buildTotal={simulationResult.kpis.platformBuildTotal}
+            />
           </aside>
         )}
 
         {/* Presenter Slide-Over Drawer */}
         {isPresenterMode && showPresenterDrawer && (
-          <div className="fixed inset-y-0 right-0 z-50 w-[380px] shadow-[0_20px_50px_rgba(0,0,0,0.2)] flex flex-col bg-white dark:bg-[#1c1c1e] border-l border-black/[0.08] dark:border-white/[0.1]">
-            <div className="flex items-center justify-between p-4 border-b border-black/[0.06] dark:border-white/[0.08]">
-              <span className="font-semibold text-sm text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <div className="fixed inset-y-0 right-0 z-50 w-[380px] shadow-2xl flex flex-col bg-surface border-l border-subtle">
+            <div className="flex items-center justify-between p-4 border-b border-subtle">
+              <span className="font-semibold text-sm text-ink">
                 Presenter Controls
               </span>
               <button
                 onClick={() => setShowPresenterDrawer(false)}
-                className="rounded-full p-1.5 text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white"
+                className="rounded-full p-1.5 text-ink-muted hover:text-ink"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="flex-1 overflow-hidden">
-              <InputPanel inputs={inputs} onChange={setInputs} onReset={handleReset} />
+              <InputPanel
+                inputs={inputs}
+                onChange={setInputs}
+                onReset={handleReset}
+                buildTotal={simulationResult.kpis.platformBuildTotal}
+              />
             </div>
           </div>
         )}
@@ -299,14 +309,14 @@ export default function App() {
             </div>
           )}
 
-          {/* Minimalist Apple Footer */}
-          <footer className="mt-12 border-t border-black/[0.06] dark:border-white/[0.08] pt-6 pb-12 text-center text-xs text-[#86868b]">
+          {/* Footer Disclaimer */}
+          <footer className="mt-12 border-t border-subtle pt-6 pb-12 text-center text-xs text-ink-muted">
             <p className="max-w-3xl mx-auto italic leading-relaxed">
               "Illustrative projection for discussion. Not a forecast or financial advice. Key assumptions
               (PTPK partnership, repayment uplift, employer placement fees) are unvalidated and are the subject
               of the 12-month pilot."
             </p>
-            <div className="mt-3 text-[11px] text-[#86868b]">
+            <div className="mt-3 text-[11px] text-ink-muted">
               [PLATFORM NAME] Projection Simulator · PTPK Skills Financing Collection Business · Model Version 1.0 (Rev 75)
             </div>
           </footer>

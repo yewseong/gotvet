@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { PerCentreCurves, RevenueInputs } from '../../engine/types';
 import { formatCompactCurrency, formatCurrency } from '../../utils/urlState';
+import { PALETTE, REVENUE_STREAM_COLORS } from '../../theme/chartColors';
 import { ChartTooltip, TooltipItem } from './ChartTooltip';
 
 interface PerCentreEconomicsChartProps {
@@ -80,37 +81,37 @@ export const PerCentreEconomicsChart: React.FC<PerCentreEconomicsChartProps> = (
   const tooltipItems: TooltipItem[] = active
     ? [
         {
-          color: '#0071e3',
+          color: PALETTE.accent,
           label: 'Platform Revenue',
           value: formatCurrency(active.totalPlatformRevenue, 2),
         },
         {
-          color: '#0071e3',
+          color: REVENUE_STREAM_COLORS.baseFee,
           label: 'Base Collection Fee (5%)',
           value: formatCurrency(active.baseFee, 2),
         },
         {
-          color: '#af52de',
+          color: REVENUE_STREAM_COLORS.upliftFee,
           label: 'Uplift Fee (15%)',
           value: formatCurrency(active.uplift, 2),
         },
         {
-          color: '#30b0c7',
+          color: REVENUE_STREAM_COLORS.centreFees,
           label: 'Centre Fee',
           value: formatCurrency(active.centreFee, 2),
         },
         {
-          color: '#34c759',
+          color: REVENUE_STREAM_COLORS.placementFees,
           label: 'Placement Fee',
           value: formatCurrency(active.placementFee, 2),
         },
         {
-          color: '#86868b',
+          color: PALETTE.inkMuted,
           label: 'Borrowers in Repayment',
           value: `${Math.round(active.borrowers)} borrowers`,
         },
         {
-          color: '#86868b',
+          color: PALETTE.ink,
           label: 'Gross Loan Repayments',
           value: formatCurrency(active.collections, 2),
         },
@@ -122,18 +123,18 @@ export const PerCentreEconomicsChart: React.FC<PerCentreEconomicsChartProps> = (
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredMonth(null)}
-      className="relative w-full rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#1c1c1e] transition-all"
+      className="relative w-full rounded-2xl border border-subtle bg-surface p-5 shadow-xs transition-all"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">
             Per-Centre Unit Economics Curve
           </h3>
-          <p className="text-xs text-[#86868b]">
+          <p className="text-xs text-ink-muted">
             Single TVET centre monthly revenue ramp over months since joining (t = 1..60)
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-[#86868b] font-sans">
+        <div className="flex items-center gap-2 text-xs text-ink-muted font-sans">
           <span>Intakes every 6 months</span>
           <span>·</span>
           <span>Compounding cohort curve</span>
@@ -155,15 +156,14 @@ export const PerCentreEconomicsChart: React.FC<PerCentreEconomicsChartProps> = (
                   y1={yPos}
                   x2={chartWidth - padding.right}
                   y2={yPos}
-                  stroke="currentColor"
-                  className="text-black/[0.04] dark:text-white/[0.06]"
+                  stroke={PALETTE.subtle}
                   strokeDasharray={idx === 0 ? '' : '3 3'}
                 />
                 <text
                   x={padding.left - 8}
                   y={yPos + 4}
                   textAnchor="end"
-                  className="fill-[#86868b] text-[10px] font-mono-numbers"
+                  className="fill-ink-muted text-[10px] font-mono-numbers"
                 >
                   {formatCompactCurrency(val)}
                 </text>
@@ -179,15 +179,14 @@ export const PerCentreEconomicsChart: React.FC<PerCentreEconomicsChartProps> = (
                 y1={padding.top}
                 x2={getX(t)}
                 y2={padding.top + usableHeight}
-                stroke="currentColor"
-                className="text-black/[0.04] dark:text-white/[0.06]"
+                stroke={PALETTE.subtle}
                 strokeDasharray="2 2"
               />
               <text
                 x={getX(t)}
                 y={padding.top + usableHeight + 18}
                 textAnchor="middle"
-                className="fill-[#86868b] text-[11px] font-sans font-medium"
+                className="fill-ink-muted text-[11px] font-sans font-medium"
               >
                 t = {t}m
               </text>
@@ -198,7 +197,7 @@ export const PerCentreEconomicsChart: React.FC<PerCentreEconomicsChartProps> = (
           <path
             d={revPath}
             fill="none"
-            stroke="#0071e3"
+            stroke={PALETTE.accent}
             strokeWidth="2.5"
             strokeLinecap="round"
           />
@@ -211,7 +210,7 @@ export const PerCentreEconomicsChart: React.FC<PerCentreEconomicsChartProps> = (
                 y1={padding.top}
                 x2={getX(active.t)}
                 y2={padding.top + usableHeight}
-                stroke="#86868b"
+                stroke={PALETTE.inkMuted}
                 strokeWidth="1"
                 strokeDasharray="3 3"
               />
@@ -219,7 +218,7 @@ export const PerCentreEconomicsChart: React.FC<PerCentreEconomicsChartProps> = (
                 cx={getX(active.t)}
                 cy={getY(active.totalPlatformRevenue)}
                 r="5"
-                fill="#0071e3"
+                fill={PALETTE.accent}
                 stroke="#FFFFFF"
                 strokeWidth="2"
               />

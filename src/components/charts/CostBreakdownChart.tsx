@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { AnnualSummary } from '../../engine/types';
 import { formatCompactCurrency, formatCurrency } from '../../utils/urlState';
+import { COST_CATEGORIES_META, PALETTE } from '../../theme/chartColors';
 import { ChartTooltip, TooltipItem } from './ChartTooltip';
 
 interface CostBreakdownChartProps {
@@ -16,14 +17,6 @@ export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({ years })
   const chartHeight = 240;
   const padding = { top: 28, right: 20, bottom: 32, left: 60 };
 
-  const categories = [
-    { key: 'staff', label: 'Staff & Statutory', color: '#0071e3' },
-    { key: 'commissions', label: 'Commissions', color: '#ff2d55' },
-    { key: 'marketing', label: 'Marketing', color: '#ff9500' },
-    { key: 'techOpsBuild', label: 'Tech, Ops & Build', color: '#af52de' },
-    { key: 'officeTravelLegal', label: 'Office & Legal', color: '#8e8e93' },
-  ] as const;
-
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((pct) => pct * maxCost);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -35,13 +28,13 @@ export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({ years })
   const activeYear = hoveredIndex !== null ? years[hoveredIndex] : null;
   const tooltipItems: TooltipItem[] = activeYear
     ? [
-        ...categories.map((c) => ({
+        ...COST_CATEGORIES_META.map((c) => ({
           color: c.color,
           label: c.label,
           value: formatCurrency(activeYear[c.key], 2),
         })),
         {
-          color: '#ff3b30',
+          color: PALETTE.ink,
           label: 'Total Annual Costs',
           value: formatCurrency(activeYear.costs, 2),
         },
@@ -53,22 +46,22 @@ export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({ years })
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredIndex(null)}
-      className="relative w-full rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#1c1c1e] transition-all"
+      className="relative w-full rounded-2xl border border-subtle bg-surface p-5 shadow-xs transition-all"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">
             Cost Breakdown
           </h3>
-          <p className="text-xs text-[#86868b]">
+          <p className="text-xs text-ink-muted">
             Operating expenditure and build allocation (Y1 to Y5)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          {categories.map((c) => (
+          {COST_CATEGORIES_META.map((c) => (
             <div key={c.key} className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
-              <span className="text-[#86868b] dark:text-slate-300 font-sans">{c.label}</span>
+              <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: c.color }} />
+              <span className="text-ink-muted font-sans">{c.label}</span>
             </div>
           ))}
         </div>
@@ -89,15 +82,14 @@ export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({ years })
                   y1={yPos}
                   x2={540 - padding.right}
                   y2={yPos}
-                  stroke="currentColor"
-                  className="text-black/[0.04] dark:text-white/[0.06]"
+                  stroke={PALETTE.subtle}
                   strokeDasharray={idx === 0 ? '' : '3 3'}
                 />
                 <text
                   x={padding.left - 8}
                   y={yPos + 4}
                   textAnchor="end"
-                  className="fill-[#86868b] text-[10px] font-mono-numbers"
+                  className="fill-ink-muted text-[10px] font-mono-numbers"
                 >
                   {formatCompactCurrency(val)}
                 </text>
@@ -127,14 +119,14 @@ export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({ years })
                     y={padding.top}
                     width={barWidth + 12}
                     height={chartHeight}
-                    fill="currentColor"
-                    className="text-black/[0.03] dark:text-white/[0.05]"
+                    fill={PALETTE.subtle}
+                    opacity="0.5"
                     rx="8"
                   />
                 )}
 
-                {/* Categories */}
-                {categories.map((cat, cIdx) => {
+                {/* Categories stacked with 1px white separation */}
+                {COST_CATEGORIES_META.map((cat, cIdx) => {
                   const val = yr[cat.key];
                   const segHeight = (val / maxCost) * chartHeight;
                   const y = currentBottom - segHeight;
@@ -148,19 +140,21 @@ export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({ years })
                       width={barWidth}
                       height={Math.max(0, segHeight)}
                       fill={cat.color}
+                      stroke="#FFFFFF"
+                      strokeWidth="1"
                       className="transition-all duration-200"
-                      opacity={hoveredIndex === null || hoveredIndex === idx ? 1 : 0.75}
-                      rx={cIdx === categories.length - 1 ? 5 : 0}
+                      opacity={hoveredIndex === null || hoveredIndex === idx ? 1 : 0.8}
+                      rx={cIdx === COST_CATEGORIES_META.length - 1 ? 4 : 0}
                     />
                   );
                 })}
 
-                {/* Total label above bar */}
+                {/* Total label above bar in ink */}
                 <text
                   x={x + barWidth / 2}
                   y={padding.top + chartHeight - (yr.costs / maxCost) * chartHeight - 8}
                   textAnchor="middle"
-                  className="fill-[#1d1d1f] dark:fill-[#f5f5f7] text-[11px] font-mono-numbers font-medium"
+                  className="fill-ink text-[11px] font-mono-numbers font-semibold"
                 >
                   {formatCompactCurrency(yr.costs)}
                 </text>
@@ -172,8 +166,8 @@ export const CostBreakdownChart: React.FC<CostBreakdownChartProps> = ({ years })
                   textAnchor="middle"
                   className={`text-xs font-sans transition-colors ${
                     hoveredIndex === idx
-                      ? 'fill-[#0071e3] font-semibold'
-                      : 'fill-[#86868b]'
+                      ? 'fill-accent font-semibold'
+                      : 'fill-ink-muted'
                   }`}
                 >
                   Year {yr.year}

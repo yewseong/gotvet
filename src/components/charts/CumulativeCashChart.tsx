@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { MonthlyRow, SimulationKPIs } from '../../engine/types';
 import { formatCompactCurrency, formatCurrency } from '../../utils/urlState';
+import { PALETTE } from '../../theme/chartColors';
 import { ChartTooltip, TooltipItem } from './ChartTooltip';
 
 interface CumulativeCashChartProps {
@@ -36,7 +37,7 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
     ''
   );
 
-  // Area under 0 (negative cash deficit)
+  // Area under 0 (negative cash deficit) with 12% opacity (#B42318)
   const negativeAreaPoints = rows.map((r) => ({
     x: getX(r.M),
     y: Math.max(yZero, getY(r.U)),
@@ -72,23 +73,23 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
   const tooltipItems: TooltipItem[] = activeRow
     ? [
         {
-          color: activeRow.U >= 0 ? '#0071e3' : '#ff3b30',
+          color: activeRow.U >= 0 ? PALETTE.accent : PALETTE.negative,
           label: 'Cumulative Cash',
           value: formatCurrency(activeRow.U, 2),
           secondary: activeRow.U < 0 ? 'Deficit' : 'Surplus',
         },
         {
-          color: '#34c759',
+          color: PALETTE.ink,
           label: 'Cash Received (S)',
           value: formatCurrency(activeRow.S, 2),
         },
         {
-          color: '#ff3b30',
+          color: PALETTE.ink,
           label: 'Cash Outflow (Q)',
           value: formatCurrency(activeRow.Q, 2),
         },
         {
-          color: activeRow.T >= 0 ? '#34c759' : '#ff3b30',
+          color: activeRow.T >= 0 ? PALETTE.ink : PALETTE.negative,
           label: 'Net Monthly Flow (T)',
           value: formatCurrency(activeRow.T, 2),
         },
@@ -100,25 +101,25 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredMonth(null)}
-      className="relative w-full rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#1c1c1e] transition-all"
+      className="relative w-full rounded-2xl border border-subtle bg-surface p-5 shadow-xs transition-all"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">
             Cumulative Cash & Funding Trajectory
           </h3>
-          <p className="text-xs text-[#86868b]">
+          <p className="text-xs text-ink-muted">
             60-month cash reserves with lowest point funding marker
           </p>
         </div>
         <div className="flex items-center gap-4 text-xs font-sans">
           <div className="flex items-center gap-1.5">
-            <span className="h-0.5 w-4 bg-[#0071e3] rounded-full" />
-            <span className="text-[#1d1d1f] dark:text-[#f5f5f7] font-medium">Cumulative Cash</span>
+            <span className="h-0.5 w-4 bg-accent rounded-full" />
+            <span className="text-ink font-medium">Cumulative Cash</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#ff3b30]/30 border border-[#ff3b30]" />
-            <span className="text-[#86868b]">Funding Deficit Zone</span>
+            <span className="h-2.5 w-2.5 rounded-sm bg-negative/20 border border-negative" />
+            <span className="text-ink-muted">Deficit Zone (&lt; 0)</span>
           </div>
         </div>
       </div>
@@ -138,15 +139,14 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
                   y1={yPos}
                   x2={chartWidth - padding.right}
                   y2={yPos}
-                  stroke="currentColor"
-                  className="text-black/[0.04] dark:text-white/[0.06]"
+                  stroke={PALETTE.subtle}
                   strokeDasharray={Math.abs(val) < 1 ? '' : '3 3'}
                 />
                 <text
                   x={padding.left - 8}
                   y={yPos + 4}
                   textAnchor="end"
-                  className="fill-[#86868b] text-[10px] font-mono-numbers"
+                  className="fill-ink-muted text-[10px] font-mono-numbers"
                 >
                   {formatCompactCurrency(val)}
                 </text>
@@ -160,13 +160,13 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
             y1={yZero}
             x2={chartWidth - padding.right}
             y2={yZero}
-            stroke="#86868b"
+            stroke={PALETTE.inkMuted}
             strokeWidth="1"
             strokeDasharray="4 2"
           />
 
-          {/* Shaded area below 0 */}
-          {minVal < 0 && <path d={negativeAreaPath} fill="rgba(255, 59, 48, 0.08)" />}
+          {/* Shaded area below 0 at exactly 12% opacity */}
+          {minVal < 0 && <path d={negativeAreaPath} fill="rgba(180, 35, 24, 0.12)" />}
 
           {/* Year Markers on X Axis */}
           {[12, 24, 36, 48, 60].map((m) => (
@@ -176,25 +176,24 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
                 y1={padding.top}
                 x2={getX(m)}
                 y2={padding.top + usableHeight}
-                stroke="currentColor"
-                className="text-black/[0.04] dark:text-white/[0.06]"
+                stroke={PALETTE.subtle}
                 strokeDasharray="2 2"
               />
               <text
                 x={getX(m)}
                 y={padding.top + usableHeight + 18}
                 textAnchor="middle"
-                className="fill-[#86868b] text-[11px] font-sans font-medium"
+                className="fill-ink-muted text-[11px] font-sans font-medium"
               >
                 M{m} (Y{m / 12})
               </text>
             </g>
           ))}
 
-          {/* Cash line */}
-          <path d={cashPath} fill="none" stroke="#0071e3" strokeWidth="2.5" strokeLinecap="round" />
+          {/* Cash line: accent */}
+          <path d={cashPath} fill="none" stroke={PALETTE.accent} strokeWidth="2.5" strokeLinecap="round" />
 
-          {/* Lowest Point Callout Pill (Apple Badge Style) */}
+          {/* Lowest Point Callout Pill: negative */}
           {lowestRow && (
             <g>
               <line
@@ -202,7 +201,7 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
                 y1={yZero}
                 x2={getX(lowestRow.M)}
                 y2={getY(lowestRow.U)}
-                stroke="#ff3b30"
+                stroke={PALETTE.negative}
                 strokeWidth="1.2"
                 strokeDasharray="2 2"
               />
@@ -210,7 +209,7 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
                 cx={getX(lowestRow.M)}
                 cy={getY(lowestRow.U)}
                 r="6"
-                fill="#ff3b30"
+                fill={PALETTE.negative}
                 stroke="#FFFFFF"
                 strokeWidth="2.5"
               />
@@ -231,7 +230,7 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
                   width="140"
                   height="24"
                   rx="12"
-                  fill="#ff3b30"
+                  fill={PALETTE.negative}
                   className="shadow-sm"
                 />
                 <text
@@ -254,7 +253,7 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
                 y1={padding.top}
                 x2={getX(activeRow.M)}
                 y2={padding.top + usableHeight}
-                stroke="#86868b"
+                stroke={PALETTE.inkMuted}
                 strokeWidth="1"
                 strokeDasharray="3 3"
               />
@@ -262,7 +261,7 @@ export const CumulativeCashChart: React.FC<CumulativeCashChartProps> = ({ rows, 
                 cx={getX(activeRow.M)}
                 cy={getY(activeRow.U)}
                 r="5"
-                fill={activeRow.U >= 0 ? '#0071e3' : '#ff3b30'}
+                fill={activeRow.U >= 0 ? PALETTE.accent : PALETTE.negative}
                 stroke="#FFFFFF"
                 strokeWidth="2"
               />

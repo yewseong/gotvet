@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SensitivityItem } from '../../engine/sensitivity';
 import { formatCompactCurrency, formatCurrency } from '../../utils/urlState';
+import { PALETTE } from '../../theme/chartColors';
 
 interface SensitivityTornadoChartProps {
   items: SensitivityItem[];
@@ -19,26 +20,26 @@ export const SensitivityTornadoChart: React.FC<SensitivityTornadoChartProps> = (
   );
 
   return (
-    <div className="relative w-full rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#1c1c1e] transition-all">
+    <div className="relative w-full rounded-2xl border border-subtle bg-surface p-5 shadow-xs transition-all">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">
             Sensitivity Analysis (Tornado)
           </h3>
-          <p className="text-xs text-[#86868b]">
+          <p className="text-xs text-ink-muted">
             Impact on 5-year operating profit when each key driver shifts ±20%
           </p>
         </div>
         <div className="flex items-center gap-4 text-xs font-sans">
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#ff3b30]" />
-            <span className="text-[#1d1d1f] dark:text-[#f5f5f7]">-20% Variation</span>
+            <span className="h-2.5 w-2.5 rounded-sm bg-negative/80" />
+            <span className="text-ink font-medium">Downside (-20%)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#34c759]" />
-            <span className="text-[#1d1d1f] dark:text-[#f5f5f7]">+20% Variation</span>
+            <span className="h-2.5 w-2.5 rounded-sm bg-accent" />
+            <span className="text-ink font-medium">Upside (+20%)</span>
           </div>
-          <div className="text-[#86868b] font-mono-numbers">
+          <div className="text-ink-muted font-mono-numbers">
             Base: {formatCurrency(baseProfit, 0)}
           </div>
         </div>
@@ -57,28 +58,28 @@ export const SensitivityTornadoChart: React.FC<SensitivityTornadoChartProps> = (
             <div
               key={it.id}
               className={`rounded-xl p-2.5 transition-all duration-150 ${
-                isHovered ? 'bg-black/[0.03] dark:bg-white/[0.04]' : ''
+                isHovered ? 'bg-subtle/30' : ''
               }`}
               onMouseEnter={() => setHoveredId(it.id)}
               onMouseLeave={() => setHoveredId(null)}
             >
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">{it.name}</span>
-                <span className="font-mono-numbers text-[#86868b]">
+                <span className="font-medium text-ink">{it.name}</span>
+                <span className="font-mono-numbers text-ink-muted">
                   Swing: {formatCompactCurrency(it.swing)}
                 </span>
               </div>
 
               {/* Bar visualization */}
-              <div className="relative flex h-6 w-full items-center bg-black/[0.04] dark:bg-white/[0.06] rounded-full overflow-hidden">
+              <div className="relative flex h-6 w-full items-center bg-subtle/50 rounded-full overflow-hidden">
                 {/* Center line (0 impact) */}
-                <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-[#86868b]/40 z-10" />
+                <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-subtle z-10" />
 
-                {/* Left side bar (Negative impact on profit) */}
+                {/* Left side bar (Negative impact on profit: downside at 80% opacity) */}
                 <div className="absolute right-1/2 flex items-center justify-end h-full">
                   <div
-                    style={{ width: `${leftPct}%` }}
-                    className="h-4 bg-[#ff3b30] rounded-l-full transition-all duration-200 flex items-center justify-start px-2"
+                    style={{ width: `${leftPct}%`, backgroundColor: 'rgba(180, 35, 24, 0.8)' }}
+                    className="h-4 rounded-l-full transition-all duration-200 flex items-center justify-start px-2"
                   >
                     {leftPct > 14 && (
                       <span className="text-[10px] font-mono-numbers text-white font-medium">
@@ -88,11 +89,11 @@ export const SensitivityTornadoChart: React.FC<SensitivityTornadoChartProps> = (
                   </div>
                 </div>
 
-                {/* Right side bar (Positive impact on profit) */}
+                {/* Right side bar (Positive impact on profit: accent) */}
                 <div className="absolute left-1/2 flex items-center justify-start h-full">
                   <div
-                    style={{ width: `${rightPct}%` }}
-                    className="h-4 bg-[#34c759] rounded-r-full transition-all duration-200 flex items-center justify-end px-2"
+                    style={{ width: `${rightPct}%`, backgroundColor: PALETTE.accent }}
+                    className="h-4 rounded-r-full transition-all duration-200 flex items-center justify-end px-2"
                   >
                     {rightPct > 14 && (
                       <span className="text-[10px] font-mono-numbers text-white font-medium">
@@ -105,32 +106,32 @@ export const SensitivityTornadoChart: React.FC<SensitivityTornadoChartProps> = (
 
               {/* Hover detail box */}
               {isHovered && (
-                <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-xl bg-white dark:bg-[#2c2c2e] border border-black/[0.06] dark:border-white/[0.1] p-2.5 text-[11px] shadow-sm">
+                <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-xl bg-surface border border-subtle p-2.5 text-[11px] shadow-xs">
                   <div>
-                    <span className="text-[#86868b] block">Low (-20%):</span>
-                    <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                    <span className="text-ink-muted block">Low (-20%):</span>
+                    <span className="font-medium text-ink">
                       {it.lowValueLabel}
                     </span>
-                    <span className="block font-mono-numbers text-[#ff3b30] font-semibold mt-0.5">
+                    <span className="block font-mono-numbers text-negative font-semibold mt-0.5">
                       {it.lowDelta >= 0 ? '+' : ''}
                       {formatCurrency(it.lowDelta, 0)}
                     </span>
                   </div>
                   <div className="text-center">
-                    <span className="text-[#86868b] block">Baseline Value:</span>
-                    <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                    <span className="text-ink-muted block">Baseline Value:</span>
+                    <span className="font-medium text-ink">
                       {it.baseValueLabel}
                     </span>
-                    <span className="block font-mono-numbers text-[#86868b] mt-0.5">
+                    <span className="block font-mono-numbers text-ink-muted mt-0.5">
                       {formatCurrency(baseProfit, 0)}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[#86868b] block">High (+20%):</span>
-                    <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                    <span className="text-ink-muted block">High (+20%):</span>
+                    <span className="font-medium text-ink">
                       {it.highValueLabel}
                     </span>
-                    <span className="block font-mono-numbers text-[#34c759] font-semibold mt-0.5">
+                    <span className="block font-mono-numbers text-ink font-semibold mt-0.5">
                       {it.highDelta >= 0 ? '+' : ''}
                       {formatCurrency(it.highDelta, 0)}
                     </span>

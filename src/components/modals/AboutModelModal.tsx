@@ -81,34 +81,34 @@ export const AboutModelModal: React.FC<AboutModelModalProps> = ({ onClose }) => 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-md">
-      <div className="relative flex max-h-[90vh] w-full max-w-3xl flex-col rounded-3xl bg-white shadow-[0_25px_60px_rgba(0,0,0,0.2)] dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/[0.1] overflow-hidden">
+      <div className="relative flex max-h-[90vh] w-full max-w-3xl flex-col rounded-3xl bg-surface shadow-[0_25px_60px_rgba(0,0,0,0.15)] border border-subtle overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between border-b border-subtle px-6 py-4 bg-surface">
           <div className="flex items-center gap-2.5">
-            <BookOpen className="w-4 h-4 text-[#0071e3]" />
-            <h2 className="text-base font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+            <BookOpen className="w-4 h-4 text-accent" />
+            <h2 className="text-base font-semibold tracking-tight text-ink">
               About This Projection Model
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-2 text-[#86868b] hover:bg-black/[0.05] hover:text-[#1d1d1f] dark:hover:bg-white/[0.08] dark:hover:text-white transition-all active:scale-95"
+            className="rounded-full p-2 text-ink-muted hover:bg-subtle/50 hover:text-ink transition-all active:scale-95 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-[#1d1d1f] dark:text-[#f5f5f7]">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-ink">
           {/* Source of Truth Card */}
-          <div className="rounded-2xl border border-[#34c759]/20 bg-[#34c759]/10 p-4">
+          <div className="rounded-2xl border border-subtle bg-subtle/40 p-4">
             <div className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-[#34c759] shrink-0 mt-0.5" />
+              <CheckCircle className="w-5 h-5 text-accent shrink-0 mt-0.5" />
               <div>
-                <h4 className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] text-sm">
+                <h4 className="font-semibold text-ink text-sm">
                   100% Spreadsheet Exact Reproduction (Revision 75)
                 </h4>
-                <p className="mt-1 text-[#86868b] dark:text-slate-300 text-xs leading-relaxed">
+                <p className="mt-1 text-ink-muted text-xs leading-relaxed">
                   This simulation engine matches the master "PTPK Collection Business – 5-Year Revenue Projection"
                   spreadsheet formula-by-formula. Default inputs reproduce all revenue, cost, cash, and KPI figures to
                   within ±0.01 RM across all 60 months.
@@ -119,19 +119,19 @@ export const AboutModelModal: React.FC<AboutModelModalProps> = ({ onClose }) => 
 
           {/* Section 10: Known Simplifications */}
           <div>
-            <h3 className="font-semibold text-sm text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight mb-2.5">
+            <h3 className="font-semibold text-sm text-ink tracking-tight mb-2.5">
               Model Architecture & Simplifications (PRD §10)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {simplifications.map((item, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-black/[0.06] bg-[#f5f5f7]/60 p-3.5 dark:border-white/[0.08] dark:bg-[#161617]/60"
+                  className="rounded-xl border border-subtle bg-surface p-3.5 shadow-xs"
                 >
-                  <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] block mb-1">
+                  <span className="font-semibold text-ink block mb-1">
                     {idx + 1}. {item.title}
                   </span>
-                  <span className="text-[#86868b] leading-relaxed text-[11px]">
+                  <span className="text-ink-muted leading-relaxed text-[11px]">
                     {item.desc}
                   </span>
                 </div>
@@ -141,16 +141,16 @@ export const AboutModelModal: React.FC<AboutModelModalProps> = ({ onClose }) => 
 
           {/* Section 11: Data Sources */}
           <div>
-            <h3 className="font-semibold text-sm text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight mb-2.5">
+            <h3 className="font-semibold text-sm text-ink tracking-tight mb-2.5">
               Key Assumptions & Baseline Sources (PRD §11)
             </h3>
-            <div className="divide-y divide-black/[0.04] rounded-2xl border border-black/[0.06] dark:border-white/[0.08] dark:divide-white/[0.04] overflow-hidden">
+            <div className="divide-y divide-subtle/50 rounded-2xl border border-subtle overflow-hidden">
               {assumptionSources.map((item, idx) => (
-                <div key={idx} className="p-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 bg-white dark:bg-[#1c1c1e]">
-                  <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7] sm:w-1/3 shrink-0">
+                <div key={idx} className="p-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 bg-surface">
+                  <span className="font-medium text-ink sm:w-1/3 shrink-0">
                     {item.param}
                   </span>
-                  <span className="text-[#86868b] sm:w-2/3 text-[11px]">
+                  <span className="text-ink-muted sm:w-2/3 text-[11px]">
                     {item.source}
                   </span>
                 </div>
@@ -159,9 +159,9 @@ export const AboutModelModal: React.FC<AboutModelModalProps> = ({ onClose }) => 
           </div>
 
           {/* Formal Disclaimer */}
-          <div className="rounded-2xl border border-black/[0.06] bg-[#f5f5f7]/80 p-4 text-[#86868b] dark:border-white/[0.08] dark:bg-[#161617]/80">
+          <div className="rounded-2xl border border-subtle bg-subtle/50 p-4 text-ink-muted">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-[#ff9500] shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
               <p className="italic text-[11px] leading-relaxed">
                 "Illustrative projection for discussion. Not a forecast or financial advice. Key assumptions (PTPK
                 partnership, repayment uplift, employer placement fees) are unvalidated and are the subject of the

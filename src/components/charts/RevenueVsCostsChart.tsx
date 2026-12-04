@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { MonthlyRow } from '../../engine/types';
 import { formatCompactCurrency, formatCurrency } from '../../utils/urlState';
+import { PALETTE } from '../../theme/chartColors';
 import { ChartTooltip, TooltipItem } from './ChartTooltip';
 
 interface RevenueVsCostsChartProps {
@@ -50,17 +51,17 @@ export const RevenueVsCostsChart: React.FC<RevenueVsCostsChartProps> = ({ rows }
   const tooltipItems: TooltipItem[] = activeRow
     ? [
         {
-          color: '#1d1d1f',
+          color: PALETTE.accent,
           label: 'Total Revenue',
           value: formatCurrency(activeRow.I, 2),
         },
         {
-          color: '#ff3b30',
+          color: PALETTE.ink,
           label: 'Total Costs',
           value: formatCurrency(activeRow.Q, 2),
         },
         {
-          color: activeRow.R >= 0 ? '#34c759' : '#ff3b30',
+          color: activeRow.R >= 0 ? PALETTE.ink : PALETTE.negative,
           label: 'Operating Profit',
           value: formatCurrency(activeRow.R, 2),
           secondary: activeRow.R >= 0 ? 'Profitable' : 'Deficit',
@@ -73,25 +74,25 @@ export const RevenueVsCostsChart: React.FC<RevenueVsCostsChartProps> = ({ rows }
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredMonth(null)}
-      className="relative w-full rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#1c1c1e] transition-all"
+      className="relative w-full rounded-2xl border border-subtle bg-surface p-5 shadow-xs transition-all"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">
             Revenue vs Total Costs
           </h3>
-          <p className="text-xs text-[#86868b]">
+          <p className="text-xs text-ink-muted">
             Monthly progression (Months 1 to 60)
           </p>
         </div>
         <div className="flex items-center gap-4 text-xs font-sans">
           <div className="flex items-center gap-1.5">
-            <span className="h-0.5 w-4 bg-[#1d1d1f] dark:bg-white rounded-full" />
-            <span className="text-[#1d1d1f] dark:text-[#f5f5f7] font-medium">Revenue</span>
+            <span className="h-0.5 w-4 bg-accent rounded-full" />
+            <span className="text-ink font-medium">Revenue (solid)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-0.5 w-4 bg-[#ff3b30] rounded-full" />
-            <span className="text-[#1d1d1f] dark:text-[#f5f5f7] font-medium">Costs</span>
+            <span className="h-0.5 w-4 border-b-2 border-dashed border-ink" />
+            <span className="text-ink font-medium">Costs (dashed)</span>
           </div>
         </div>
       </div>
@@ -111,15 +112,14 @@ export const RevenueVsCostsChart: React.FC<RevenueVsCostsChartProps> = ({ rows }
                   y1={yPos}
                   x2={chartWidth - padding.right}
                   y2={yPos}
-                  stroke="currentColor"
-                  className="text-black/[0.04] dark:text-white/[0.06]"
+                  stroke={PALETTE.subtle}
                   strokeDasharray={idx === 0 ? '' : '3 3'}
                 />
                 <text
                   x={padding.left - 8}
                   y={yPos + 4}
                   textAnchor="end"
-                  className="fill-[#86868b] text-[10px] font-mono-numbers"
+                  className="fill-ink-muted text-[10px] font-mono-numbers"
                 >
                   {formatCompactCurrency(val)}
                 </text>
@@ -135,24 +135,38 @@ export const RevenueVsCostsChart: React.FC<RevenueVsCostsChartProps> = ({ rows }
                 y1={padding.top}
                 x2={getX(m)}
                 y2={padding.top + usableHeight}
-                stroke="currentColor"
-                className="text-black/[0.04] dark:text-white/[0.06]"
+                stroke={PALETTE.subtle}
                 strokeDasharray="2 2"
               />
               <text
                 x={getX(m)}
                 y={padding.top + usableHeight + 18}
                 textAnchor="middle"
-                className="fill-[#86868b] text-[11px] font-sans font-medium"
+                className="fill-ink-muted text-[11px] font-sans font-medium"
               >
                 M{m} (Y{m / 12})
               </text>
             </g>
           ))}
 
-          {/* Smooth Lines */}
-          <path d={costPath} fill="none" stroke="#ff3b30" strokeWidth="2.2" strokeLinecap="round" />
-          <path d={revPath} fill="none" stroke="#1d1d1f" className="dark:stroke-[#f5f5f7]" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Costs Line: ink, dashed 2.2px */}
+          <path
+            d={costPath}
+            fill="none"
+            stroke={PALETTE.ink}
+            strokeWidth="2.2"
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+          />
+
+          {/* Revenue Line: accent, solid 2.4px */}
+          <path
+            d={revPath}
+            fill="none"
+            stroke={PALETTE.accent}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
 
           {/* Crosshair when hovering */}
           {activeRow && (
@@ -162,7 +176,7 @@ export const RevenueVsCostsChart: React.FC<RevenueVsCostsChartProps> = ({ rows }
                 y1={padding.top}
                 x2={getX(activeRow.M)}
                 y2={padding.top + usableHeight}
-                stroke="#86868b"
+                stroke={PALETTE.inkMuted}
                 strokeWidth="1"
                 strokeDasharray="3 3"
               />
@@ -171,7 +185,7 @@ export const RevenueVsCostsChart: React.FC<RevenueVsCostsChartProps> = ({ rows }
                 cx={getX(activeRow.M)}
                 cy={getY(activeRow.Q)}
                 r="4.5"
-                fill="#ff3b30"
+                fill={PALETTE.ink}
                 stroke="#FFFFFF"
                 strokeWidth="2"
               />
@@ -180,8 +194,7 @@ export const RevenueVsCostsChart: React.FC<RevenueVsCostsChartProps> = ({ rows }
                 cx={getX(activeRow.M)}
                 cy={getY(activeRow.I)}
                 r="4.5"
-                fill="#1d1d1f"
-                className="dark:fill-white"
+                fill={PALETTE.accent}
                 stroke="#FFFFFF"
                 strokeWidth="2"
               />

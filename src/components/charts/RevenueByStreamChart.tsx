@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { AnnualSummary } from '../../engine/types';
 import { formatCompactCurrency, formatCurrency } from '../../utils/urlState';
 import { ChartTooltip, TooltipItem } from './ChartTooltip';
+import { REVENUE_STREAMS_META, PALETTE } from '../../theme/chartColors';
 
 interface RevenueByStreamChartProps {
   years: AnnualSummary[];
@@ -16,14 +17,6 @@ export const RevenueByStreamChart: React.FC<RevenueByStreamChartProps> = ({ year
   const chartHeight = 240;
   const padding = { top: 28, right: 20, bottom: 32, left: 60 };
 
-  const streams = [
-    { key: 'baseFee', label: 'Base Fee (5%)', color: '#0071e3' },
-    { key: 'upliftFee', label: 'Uplift Fee (15%)', color: '#af52de' },
-    { key: 'centreFees', label: 'Centre Fees', color: '#30b0c7' },
-    { key: 'placementFees', label: 'Placement Fees', color: '#34c759' },
-    { key: 'reactivationFees', label: 'Reactivation Fees', color: '#ff9500' },
-  ] as const;
-
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((pct) => pct * maxRevenue);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -35,13 +28,13 @@ export const RevenueByStreamChart: React.FC<RevenueByStreamChartProps> = ({ year
   const activeYear = hoveredIndex !== null ? years[hoveredIndex] : null;
   const tooltipItems: TooltipItem[] = activeYear
     ? [
-        ...streams.map((s) => ({
+        ...REVENUE_STREAMS_META.map((s) => ({
           color: s.color,
           label: s.label,
           value: formatCurrency(activeYear[s.key], 2),
         })),
         {
-          color: '#1d1d1f',
+          color: PALETTE.ink,
           label: 'Total Revenue',
           value: formatCurrency(activeYear.revenue, 2),
         },
@@ -53,22 +46,22 @@ export const RevenueByStreamChart: React.FC<RevenueByStreamChartProps> = ({ year
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredIndex(null)}
-      className="relative w-full rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#1c1c1e] transition-all"
+      className="relative w-full rounded-2xl border border-subtle bg-surface p-5 shadow-2xs hover:shadow-xs transition-all"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">
             Revenue by Stream
           </h3>
-          <p className="text-xs text-[#86868b]">
+          <p className="text-xs text-ink-muted">
             Annual revenue breakdown across 5 streams (Y1 to Y5)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          {streams.map((s) => (
+          {REVENUE_STREAMS_META.map((s) => (
             <div key={s.key} className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
-              <span className="text-[#86868b] dark:text-slate-300 font-sans">{s.label}</span>
+              <span className="h-2 w-2 rounded-full border border-subtle" style={{ backgroundColor: s.color }} />
+              <span className="text-ink-muted font-sans">{s.label}</span>
             </div>
           ))}
         </div>
@@ -89,15 +82,14 @@ export const RevenueByStreamChart: React.FC<RevenueByStreamChartProps> = ({ year
                   y1={yPos}
                   x2={540 - padding.right}
                   y2={yPos}
-                  stroke="currentColor"
-                  className="text-black/[0.04] dark:text-white/[0.06]"
+                  stroke={PALETTE.subtle}
                   strokeDasharray={idx === 0 ? '' : '3 3'}
                 />
                 <text
                   x={padding.left - 8}
                   y={yPos + 4}
                   textAnchor="end"
-                  className="fill-[#86868b] text-[10px] font-mono-numbers"
+                  className="fill-ink-muted text-[10px] font-mono-numbers"
                 >
                   {formatCompactCurrency(val)}
                 </text>
@@ -127,14 +119,14 @@ export const RevenueByStreamChart: React.FC<RevenueByStreamChartProps> = ({ year
                     y={padding.top}
                     width={barWidth + 12}
                     height={chartHeight}
-                    fill="currentColor"
-                    className="text-black/[0.03] dark:text-white/[0.05]"
+                    fill={PALETTE.subtle}
+                    opacity="0.5"
                     rx="8"
                   />
                 )}
 
-                {/* Stream Segments */}
-                {streams.map((stream, sIdx) => {
+                {/* Stream Segments with 1px white border separation */}
+                {REVENUE_STREAMS_META.map((stream, sIdx) => {
                   const val = yr[stream.key];
                   const segHeight = (val / maxRevenue) * chartHeight;
                   const y = currentBottom - segHeight;
@@ -148,19 +140,21 @@ export const RevenueByStreamChart: React.FC<RevenueByStreamChartProps> = ({ year
                       width={barWidth}
                       height={Math.max(0, segHeight)}
                       fill={stream.color}
+                      stroke="#FFFFFF"
+                      strokeWidth="1"
                       className="transition-all duration-200"
                       opacity={hoveredIndex === null || hoveredIndex === idx ? 1 : 0.75}
-                      rx={sIdx === streams.length - 1 ? 5 : 0}
+                      rx={sIdx === REVENUE_STREAMS_META.length - 1 ? 5 : 0}
                     />
                   );
                 })}
 
-                {/* Total label above bar */}
+                {/* Total label above bar (ink text) */}
                 <text
                   x={x + barWidth / 2}
                   y={padding.top + chartHeight - (yr.revenue / maxRevenue) * chartHeight - 8}
                   textAnchor="middle"
-                  className="fill-[#1d1d1f] dark:fill-[#f5f5f7] text-[11px] font-mono-numbers font-medium"
+                  className="fill-ink text-[11px] font-mono-numbers font-semibold"
                 >
                   {formatCompactCurrency(yr.revenue)}
                 </text>
@@ -172,8 +166,8 @@ export const RevenueByStreamChart: React.FC<RevenueByStreamChartProps> = ({ year
                   textAnchor="middle"
                   className={`text-xs font-sans transition-colors ${
                     hoveredIndex === idx
-                      ? 'fill-[#0071e3] font-semibold'
-                      : 'fill-[#86868b]'
+                      ? 'fill-accent font-semibold'
+                      : 'fill-ink-muted'
                   }`}
                 >
                   Year {yr.year}

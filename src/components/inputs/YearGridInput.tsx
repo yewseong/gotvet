@@ -40,19 +40,19 @@ export const YearGridInput: React.FC<YearGridInputProps> = ({
   };
 
   return (
-    <div className="py-2.5 border-b border-black/[0.04] last:border-0 dark:border-white/[0.04]">
+    <div className="py-2.5 border-b border-subtle/50 last:border-0">
       <div className="flex items-center justify-between text-xs mb-1.5">
         <div className="flex items-center gap-1.5">
-          <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">{label}</span>
+          <span className="font-medium text-ink">{label}</span>
           {tooltip && <InfoTooltip text={tooltip} />}
           {isChanged && (
             <span
               title="Modified from Base default"
-              className="inline-block h-1.5 w-1.5 rounded-full bg-[#ff9500]"
+              className="inline-block h-1.5 w-1.5 rounded-full bg-accent"
             />
           )}
         </div>
-        {unit && <span className="text-[11px] text-[#86868b]">{unit}</span>}
+        {unit && <span className="text-[11px] text-ink-muted">{unit}</span>}
       </div>
 
       <div className="grid grid-cols-5 gap-1.5">
@@ -62,7 +62,7 @@ export const YearGridInput: React.FC<YearGridInputProps> = ({
 
           return (
             <div key={idx} className="flex flex-col">
-              <span className="text-[10px] text-[#86868b] text-center mb-0.5">Y{idx + 1}</span>
+              <span className="text-[10px] text-ink-muted text-center mb-0.5">Y{idx + 1}</span>
               <input
                 type="number"
                 min={min}
@@ -70,10 +70,10 @@ export const YearGridInput: React.FC<YearGridInputProps> = ({
                 step={step}
                 value={displayVal}
                 onChange={(e) => handleCellChange(idx, e.target.value)}
-                className={`w-full rounded-lg border px-1.5 py-1 text-center font-mono-numbers text-xs focus:border-[#0071e3] focus:bg-white focus:outline-hidden dark:bg-[#2c2c2e] dark:text-white dark:focus:bg-[#1c1c1e] transition-colors ${
+                className={`w-full rounded-lg border px-1.5 py-1 text-center font-mono-numbers text-xs focus:border-accent focus:bg-surface focus:outline-hidden transition-colors ${
                   isCellChanged
-                    ? 'border-[#ff9500]/60 bg-[#ff9500]/10 text-[#ff9500] font-semibold'
-                    : 'border-black/[0.1] bg-[#f5f5f7] text-[#1d1d1f] dark:border-white/[0.14]'
+                    ? 'border-accent/60 bg-accent/10 text-accent font-semibold'
+                    : 'border-subtle bg-bg text-ink'
                 }`}
               />
             </div>
@@ -82,7 +82,7 @@ export const YearGridInput: React.FC<YearGridInputProps> = ({
       </div>
 
       {warning && (
-        <div className="mt-1.5 text-[11px] text-[#ff9500] bg-[#ff9500]/10 px-2.5 py-1 rounded-lg">
+        <div className="mt-1.5 text-[11px] text-warning bg-warning/10 border border-warning/20 px-2.5 py-1 rounded-lg">
           {warning}
         </div>
       )}

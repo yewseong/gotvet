@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { getPreset } from '../../engine/presets';
 import { simulate } from '../../engine/engine';
 import { SimulationInputs } from '../../engine/types';
+import { PALETTE } from '../../theme/chartColors';
 import {
   formatCompactCurrency,
   formatCurrency,
@@ -26,19 +27,19 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
   const currentResult = simulate(currentInputs);
 
   const scenarios = [
-    { name: 'Base Case', tag: 'Standard Plan', result: baseResult, color: '#0071e3' },
+    { name: 'Base Case', tag: 'Standard Plan', result: baseResult, color: PALETTE.chart1 },
     {
       name: 'Conservative',
       tag: 'Stress Test',
       result: conservativeResult,
-      color: '#ff9500',
+      color: PALETTE.chart2,
     },
-    { name: 'Optimistic', tag: 'High Growth', result: optimisticResult, color: '#34c759' },
+    { name: 'Optimistic', tag: 'High Growth', result: optimisticResult, color: PALETTE.chart3 },
     {
       name: 'Active Custom',
       tag: 'Current Lever State',
       result: currentResult,
-      color: '#af52de',
+      color: PALETTE.chart4,
     },
   ];
 
@@ -64,20 +65,20 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-md">
-      <div className="relative flex max-h-[90vh] w-full max-w-5xl flex-col rounded-3xl bg-white shadow-[0_25px_60px_rgba(0,0,0,0.2)] dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/[0.1] overflow-hidden">
+      <div className="relative flex max-h-[90vh] w-full max-w-5xl flex-col rounded-3xl bg-surface shadow-[0_25px_60px_rgba(0,0,0,0.15)] border border-subtle overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between border-b border-subtle px-6 py-4 bg-surface">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+            <h2 className="text-base font-semibold tracking-tight text-ink">
               Scenario Comparison Matrix
             </h2>
-            <p className="text-xs text-[#86868b]">
+            <p className="text-xs text-ink-muted">
               Side-by-side evaluation of Base, Conservative, Optimistic, and active custom levers
             </p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-2 text-[#86868b] hover:bg-black/[0.05] hover:text-[#1d1d1f] dark:hover:bg-white/[0.08] dark:hover:text-white transition-all active:scale-95"
+            className="rounded-full p-2 text-ink-muted hover:bg-subtle/50 hover:text-ink transition-all active:scale-95 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -86,16 +87,16 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Overlaid Cumulative Cash Trajectory */}
-          <div className="rounded-2xl border border-black/[0.06] bg-[#f5f5f7]/60 p-4 dark:border-white/[0.08] dark:bg-[#161617]/60">
+          <div className="rounded-2xl border border-subtle bg-subtle/30 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span className="text-xs font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
+              <span className="text-xs font-semibold text-ink">
                 Comparative Cumulative Cash Trajectory (60 Months)
               </span>
               <div className="flex flex-wrap items-center gap-3 text-xs font-sans">
                 {scenarios.map((sc) => (
                   <div key={sc.name} className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: sc.color }} />
-                    <span className="text-[#86868b]">{sc.name}</span>
+                    <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: sc.color }} />
+                    <span className="text-ink font-medium">{sc.name}</span>
                   </div>
                 ))}
               </div>
@@ -112,7 +113,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   y1={getY(0)}
                   x2={chartWidth - padding.right}
                   y2={getY(0)}
-                  stroke="#86868b"
+                  stroke={PALETTE.inkMuted}
                   strokeDasharray="4 2"
                   strokeWidth="1"
                 />
@@ -143,7 +144,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                     x={getX(m)}
                     y={padding.top + usableHeight + 16}
                     textAnchor="middle"
-                    className="fill-[#86868b] text-[10px] font-sans"
+                    className="fill-ink-muted text-[10px] font-sans"
                   >
                     Y{m / 12} (M{m})
                   </text>
@@ -161,34 +162,34 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
               return (
                 <div
                   key={sc.name}
-                  className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#1c1c1e]"
+                  className="rounded-2xl border border-subtle bg-surface p-4 shadow-xs"
                 >
-                  <div className="flex items-center justify-between pb-2 border-b border-black/[0.04] dark:border-white/[0.04]">
+                  <div className="flex items-center justify-between pb-2 border-b border-subtle/50">
                     <div>
-                      <h4 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+                      <h4 className="text-sm font-semibold tracking-tight text-ink">
                         {sc.name}
                       </h4>
-                      <span className="text-[10px] text-[#86868b]">{sc.tag}</span>
+                      <span className="text-[10px] text-ink-muted">{sc.tag}</span>
                     </div>
                     <span
-                      className="h-2.5 w-2.5 rounded-full"
+                      className="h-2.5 w-2.5 rounded-sm"
                       style={{ backgroundColor: sc.color }}
                     />
                   </div>
 
                   <div className="mt-3 space-y-2 text-xs">
                     <div>
-                      <span className="text-[#86868b] text-[11px] block">5-Year Revenue:</span>
-                      <span className="font-mono-numbers font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] text-sm">
+                      <span className="text-ink-muted text-[11px] block">5-Year Revenue:</span>
+                      <span className="font-mono-numbers font-semibold text-ink text-sm">
                         {formatCompactCurrency(k.total5YearRevenue)}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#86868b] text-[11px] block">5-Year Profit:</span>
+                      <span className="text-ink-muted text-[11px] block">5-Year Profit:</span>
                       <span
                         className={`font-mono-numbers font-semibold text-sm ${
-                          isProfitNeg ? 'text-[#ff3b30]' : 'text-[#34c759]'
+                          isProfitNeg ? 'text-negative' : 'text-ink'
                         }`}
                       >
                         {formatCompactCurrency(k.total5YearProfit)}
@@ -196,32 +197,32 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                     </div>
 
                     <div>
-                      <span className="text-[#86868b] text-[11px] block">Funding Needed:</span>
-                      <span className="font-mono-numbers font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
+                      <span className="text-ink-muted text-[11px] block">Funding Needed:</span>
+                      <span className="font-mono-numbers font-semibold text-ink">
                         {k.fundingNeeded <= 0 ? 'RM0' : formatCompactCurrency(k.fundingNeeded)}
                       </span>
-                      <span className="text-[10px] text-[#86868b] ml-1">
+                      <span className="text-[10px] text-ink-muted ml-1">
                         (M{k.monthOfLowestCash})
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#86868b] text-[11px] block">First Profit:</span>
-                      <span className="font-mono-numbers font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                      <span className="text-ink-muted text-[11px] block">First Profit:</span>
+                      <span className="font-mono-numbers font-medium text-ink">
                         {k.firstProfitMonth ? `Month ${k.firstProfitMonth}` : 'Never'}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#86868b] text-[11px] block">Year 5 Margin:</span>
-                      <span className="font-mono-numbers font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                      <span className="text-ink-muted text-[11px] block">Year 5 Margin:</span>
+                      <span className="font-mono-numbers font-medium text-ink">
                         {formatPercent(k.year5OperatingMargin, 1)}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#86868b] text-[11px] block">Year 5 Scale:</span>
-                      <span className="font-mono-numbers text-[#86868b]">
+                      <span className="text-ink-muted text-[11px] block">Year 5 Scale:</span>
+                      <span className="font-mono-numbers text-ink-muted">
                         {k.activeCentresY5} centres · {formatNumber(k.borrowersInRepaymentY5)} borrowers
                       </span>
                     </div>
@@ -232,21 +233,21 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
           </div>
 
           {/* Annual comparison table */}
-          <div className="overflow-x-auto rounded-2xl border border-black/[0.06] dark:border-white/[0.08]">
+          <div className="overflow-x-auto rounded-2xl border border-subtle">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#f5f5f7]/60 text-[#86868b] dark:bg-[#161617]/60">
-                <tr className="border-b border-black/[0.06] dark:border-white/[0.08]">
-                  <th className="py-3 px-3.5 font-medium font-sans">Metric</th>
+              <thead className="bg-subtle/60 text-ink">
+                <tr className="border-b border-subtle">
+                  <th className="py-3 px-3.5 font-semibold font-sans">Metric</th>
                   {scenarios.map((s) => (
-                    <th key={s.name} className="py-3 px-3.5 text-right font-medium font-sans">
+                    <th key={s.name} className="py-3 px-3.5 text-right font-semibold font-sans">
                       {s.name}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/[0.04] dark:divide-white/[0.04] font-mono-numbers text-[#1d1d1f] dark:text-[#f5f5f7]">
+              <tbody className="divide-y divide-subtle/50 font-mono-numbers text-ink">
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">5-Year Revenue</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">5-Year Revenue</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right">
                       {formatCurrency(s.result.kpis.total5YearRevenue, 0)}
@@ -254,7 +255,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">5-Year Total Costs</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">5-Year Total Costs</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right">
                       {formatCurrency(s.result.kpis.total5YearCosts, 0)}
@@ -262,12 +263,12 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">5-Year Operating Profit</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">5-Year Operating Profit</td>
                   {scenarios.map((s) => (
                     <td
                       key={s.name}
                       className={`py-2.5 px-3.5 text-right font-bold ${
-                        s.result.kpis.total5YearProfit >= 0 ? 'text-[#34c759]' : 'text-[#ff3b30]'
+                        s.result.kpis.total5YearProfit >= 0 ? 'text-ink' : 'text-negative'
                       }`}
                     >
                       {formatCurrency(s.result.kpis.total5YearProfit, 0)}
@@ -275,7 +276,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">Funding Needed</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">Funding Needed</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right font-semibold">
                       {formatCurrency(s.result.kpis.fundingNeeded, 0)}
@@ -283,7 +284,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">Month of Lowest Cash</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">Month of Lowest Cash</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right">
                       Month {s.result.kpis.monthOfLowestCash}
@@ -291,7 +292,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">First Profitable Month</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">First Profitable Month</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right">
                       {s.result.kpis.firstProfitMonth ? `Month ${s.result.kpis.firstProfitMonth}` : '—'}
@@ -299,7 +300,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">Year 5 Revenue</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">Year 5 Revenue</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right">
                       {formatCurrency(s.result.kpis.year5Revenue, 0)}
@@ -307,7 +308,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">Year 5 Margin</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">Year 5 Margin</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right">
                       {formatPercent(s.result.kpis.year5OperatingMargin, 1)}
@@ -315,7 +316,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">Active Centres (Y5)</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">Active Centres (Y5)</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right">
                       {s.result.kpis.activeCentresY5}
@@ -323,7 +324,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({ currentInputs, onClo
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3.5 font-sans font-medium text-[#86868b]">Borrowers (Y5)</td>
+                  <td className="py-2.5 px-3.5 font-sans font-medium text-ink">Borrowers (Y5)</td>
                   {scenarios.map((s) => (
                     <td key={s.name} className="py-2.5 px-3.5 text-right">
                       {formatNumber(s.result.kpis.borrowersInRepaymentY5)}

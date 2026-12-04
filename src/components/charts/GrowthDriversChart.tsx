@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { AnnualSummary } from '../../engine/types';
 import { formatNumber } from '../../utils/urlState';
+import { PALETTE } from '../../theme/chartColors';
 import { ChartTooltip, TooltipItem } from './ChartTooltip';
 
 interface GrowthDriversChartProps {
@@ -57,17 +58,17 @@ export const GrowthDriversChart: React.FC<GrowthDriversChartProps> = ({ years })
   const tooltipItems: TooltipItem[] = activeYear
     ? [
         {
-          color: '#0071e3',
+          color: PALETTE.accent,
           label: 'Active Centres (YE)',
           value: `${formatNumber(activeYear.centres)} centres`,
         },
         {
-          color: '#af52de',
+          color: PALETTE.ink,
           label: 'Borrowers in Repayment (YE)',
           value: `${formatNumber(activeYear.borrowers)} borrowers`,
         },
         {
-          color: '#34c759',
+          color: PALETTE.chart2,
           label: 'Students Enrolled in Year',
           value: `${formatNumber(activeYear.students)} students`,
         },
@@ -79,25 +80,25 @@ export const GrowthDriversChart: React.FC<GrowthDriversChartProps> = ({ years })
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredIndex(null)}
-      className="relative w-full rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:border-white/[0.08] dark:bg-[#1c1c1e] transition-all"
+      className="relative w-full rounded-2xl border border-subtle bg-surface p-5 shadow-xs transition-all"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">
             Network Scale & Borrowers Ramp
           </h3>
-          <p className="text-xs text-[#86868b]">
+          <p className="text-xs text-ink-muted">
             Active TVET centres (bars) vs active paying borrowers (line)
           </p>
         </div>
         <div className="flex items-center gap-4 text-xs font-sans">
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#0071e3]" />
-            <span className="text-[#1d1d1f] dark:text-[#f5f5f7]">Centres (left)</span>
+            <span className="h-3 w-3 rounded-xs bg-subtle border border-accent" />
+            <span className="text-ink font-medium">Centres (left)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-0.5 w-4 bg-[#af52de] rounded-full" />
-            <span className="text-[#1d1d1f] dark:text-[#f5f5f7]">Borrowers (right)</span>
+            <span className="h-0.5 w-4 bg-ink rounded-full" />
+            <span className="text-ink font-medium">Borrowers (right)</span>
           </div>
         </div>
       </div>
@@ -117,15 +118,14 @@ export const GrowthDriversChart: React.FC<GrowthDriversChartProps> = ({ years })
                   y1={yPos}
                   x2={totalWidth - padding.right}
                   y2={yPos}
-                  stroke="currentColor"
-                  className="text-black/[0.04] dark:text-white/[0.06]"
+                  stroke={PALETTE.subtle}
                   strokeDasharray={idx === 0 ? '' : '3 3'}
                 />
                 <text
                   x={padding.left - 8}
                   y={yPos + 4}
                   textAnchor="end"
-                  className="fill-[#0071e3] text-[10px] font-mono-numbers font-medium"
+                  className="fill-ink text-[10px] font-mono-numbers font-medium"
                 >
                   {val}
                 </text>
@@ -142,14 +142,14 @@ export const GrowthDriversChart: React.FC<GrowthDriversChartProps> = ({ years })
                 x={totalWidth - padding.right + 8}
                 y={yPos + 4}
                 textAnchor="start"
-                className="fill-[#af52de] text-[10px] font-mono-numbers font-medium"
+                className="fill-ink-muted text-[10px] font-mono-numbers font-medium"
               >
                 {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
               </text>
             );
           })}
 
-          {/* Centres Bars */}
+          {/* Centres Bars: subtle fill with accent outline */}
           {years.map((yr, idx) => {
             const x = getBarX(idx);
             const barHeight = (yr.centres / maxCentres) * chartHeight;
@@ -166,8 +166,10 @@ export const GrowthDriversChart: React.FC<GrowthDriversChartProps> = ({ years })
                   y={y}
                   width={36}
                   height={barHeight}
-                  fill="#0071e3"
-                  opacity={hoveredIndex === null || hoveredIndex === idx ? 0.9 : 0.4}
+                  fill={PALETTE.subtle}
+                  stroke={PALETTE.accent}
+                  strokeWidth="1.5"
+                  opacity={hoveredIndex === null || hoveredIndex === idx ? 1 : 0.6}
                   rx="6"
                   className="transition-all duration-200"
                 />
@@ -176,7 +178,7 @@ export const GrowthDriversChart: React.FC<GrowthDriversChartProps> = ({ years })
                   x={x + 18}
                   y={y - 8}
                   textAnchor="middle"
-                  className="fill-[#0071e3] text-[11px] font-mono-numbers font-semibold"
+                  className="fill-ink text-[11px] font-mono-numbers font-semibold"
                 >
                   {yr.centres}
                 </text>
@@ -188,8 +190,8 @@ export const GrowthDriversChart: React.FC<GrowthDriversChartProps> = ({ years })
                   textAnchor="middle"
                   className={`text-xs font-sans transition-colors ${
                     hoveredIndex === idx
-                      ? 'fill-[#0071e3] font-semibold'
-                      : 'fill-[#86868b]'
+                      ? 'fill-accent font-semibold'
+                      : 'fill-ink-muted'
                   }`}
                 >
                   Year {yr.year}
@@ -198,15 +200,15 @@ export const GrowthDriversChart: React.FC<GrowthDriversChartProps> = ({ years })
             );
           })}
 
-          {/* Borrowers Line and Nodes */}
-          <path d={linePath} fill="none" stroke="#af52de" strokeWidth="2.5" strokeLinecap="round" />
+          {/* Borrowers Line and Nodes: ink */}
+          <path d={linePath} fill="none" stroke={PALETTE.ink} strokeWidth="2.5" strokeLinecap="round" />
           {linePoints.map((pt, idx) => (
             <circle
               key={idx}
               cx={pt.x}
               cy={pt.y}
               r={hoveredIndex === idx ? '6' : '4'}
-              fill="#af52de"
+              fill={PALETTE.ink}
               stroke="#FFFFFF"
               strokeWidth="2"
               className="cursor-pointer transition-all"

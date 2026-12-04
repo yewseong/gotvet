@@ -143,11 +143,123 @@ export const AssumptionsSummaryTable: React.FC<AssumptionsSummaryTableProps> = (
       changed: JSON.stringify(inputs.costs.marketPayPhaseIn) !== JSON.stringify(DEFAULTS.costs.marketPayPhaseIn),
     },
     {
+      category: 'Operating Costs',
+      name: 'Cloud hosting & tools (Y1-Y5)',
+      base: DEFAULTS.costs.cloudPerMonth.map((v) => `RM${v}`).join(', '),
+      current: inputs.costs.cloudPerMonth.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.costs.cloudPerMonth) !== JSON.stringify(DEFAULTS.costs.cloudPerMonth),
+    },
+    {
+      category: 'Operating Costs',
+      name: 'Office and utilities (Y1-Y5)',
+      base: DEFAULTS.costs.officePerMonth.map((v) => `RM${v}`).join(', '),
+      current: inputs.costs.officePerMonth.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.costs.officePerMonth) !== JSON.stringify(DEFAULTS.costs.officePerMonth),
+    },
+    {
+      category: 'Operating Costs',
+      name: 'Partner referral commission rate (Y1-Y5)',
+      base: DEFAULTS.costs.referralRate.map((v) => formatPercent(v, 0)).join(', '),
+      current: inputs.costs.referralRate.map((v) => formatPercent(v, 0)).join(', '),
+      changed: JSON.stringify(inputs.costs.referralRate) !== JSON.stringify(DEFAULTS.costs.referralRate),
+    },
+    {
+      category: 'Operating Costs',
+      name: 'Centre marketing & events (Y1-Y5)',
+      base: DEFAULTS.costs.centreMarketingPerYear.map((v) => `RM${v}`).join(', '),
+      current: inputs.costs.centreMarketingPerYear.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.costs.centreMarketingPerYear) !== JSON.stringify(DEFAULTS.costs.centreMarketingPerYear),
+    },
+    {
+      category: 'Operating Costs',
+      name: 'Legal, audit & compliance (Y1-Y5)',
+      base: DEFAULTS.costs.legalPerYear.map((v) => `RM${v}`).join(', '),
+      current: inputs.costs.legalPerYear.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.costs.legalPerYear) !== JSON.stringify(DEFAULTS.costs.legalPerYear),
+    },
+    {
+      category: 'Operating Costs',
+      name: 'Sales commission per centre',
+      base: `RM${DEFAULTS.costs.salesCommissionPerCentre[0]}`,
+      current: `RM${inputs.costs.salesCommissionPerCentre[0]}`,
+      changed: JSON.stringify(inputs.costs.salesCommissionPerCentre) !== JSON.stringify(DEFAULTS.costs.salesCommissionPerCentre),
+    },
+    {
+      category: 'Operating Costs',
+      name: 'Payment gateway processing fee',
+      base: formatPercent(DEFAULTS.costs.paymentFeeRate[0], 1),
+      current: formatPercent(inputs.costs.paymentFeeRate[0], 1),
+      changed: JSON.stringify(inputs.costs.paymentFeeRate) !== JSON.stringify(DEFAULTS.costs.paymentFeeRate),
+    },
+    {
       category: 'Platform Build',
       name: 'Build contingency',
       base: formatPercent(DEFAULTS.build.contingency, 0),
       current: formatPercent(inputs.build.contingency, 0),
       changed: inputs.build.contingency !== DEFAULTS.build.contingency,
+    },
+    {
+      category: 'Platform Build',
+      name: 'Tech lead salary (Build)',
+      base: `RM${DEFAULTS.build.techLeadSalary}/mo`,
+      current: `RM${inputs.build.techLeadSalary}/mo`,
+      changed: inputs.build.techLeadSalary !== DEFAULTS.build.techLeadSalary,
+    },
+    {
+      category: 'Platform Build',
+      name: 'Developer salary (Build)',
+      base: `RM${DEFAULTS.build.developerSalary}/mo`,
+      current: `RM${inputs.build.developerSalary}/mo`,
+      changed: inputs.build.developerSalary !== DEFAULTS.build.developerSalary,
+    },
+    {
+      category: 'Platform Build',
+      name: 'Tech lead share after launch (M4-M6)',
+      base: formatPercent(DEFAULTS.build.techLeadShareAfterLaunch, 0),
+      current: formatPercent(inputs.build.techLeadShareAfterLaunch, 0),
+      changed: inputs.build.techLeadShareAfterLaunch !== DEFAULTS.build.techLeadShareAfterLaunch,
+    },
+    {
+      category: 'Platform Build',
+      name: 'AI coding tools (M1-M6)',
+      base: DEFAULTS.build.aiCodingTools.map((v) => `RM${v}`).join(', '),
+      current: inputs.build.aiCodingTools.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.build.aiCodingTools) !== JSON.stringify(DEFAULTS.build.aiCodingTools),
+    },
+    {
+      category: 'Platform Build',
+      name: 'AI model usage (testing & pilot M1-M6)',
+      base: DEFAULTS.build.aiModelUsage.map((v) => `RM${v}`).join(', '),
+      current: inputs.build.aiModelUsage.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.build.aiModelUsage) !== JSON.stringify(DEFAULTS.build.aiModelUsage),
+    },
+    {
+      category: 'Platform Build',
+      name: 'UI kit (M1-M6)',
+      base: DEFAULTS.build.uiKit.map((v) => `RM${v}`).join(', '),
+      current: inputs.build.uiKit.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.build.uiKit) !== JSON.stringify(DEFAULTS.build.uiKit),
+    },
+    {
+      category: 'Platform Build',
+      name: 'Payment gateway set-up (M1-M6)',
+      base: DEFAULTS.build.paymentGatewaySetup.map((v) => `RM${v}`).join(', '),
+      current: inputs.build.paymentGatewaySetup.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.build.paymentGatewaySetup) !== JSON.stringify(DEFAULTS.build.paymentGatewaySetup),
+    },
+    {
+      category: 'Platform Build',
+      name: 'Security review and penetration test (M1-M6)',
+      base: DEFAULTS.build.securityReview.map((v) => `RM${v}`).join(', '),
+      current: inputs.build.securityReview.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.build.securityReview) !== JSON.stringify(DEFAULTS.build.securityReview),
+    },
+    {
+      category: 'Platform Build',
+      name: 'Legal: PDPA, terms, agreement (M1-M6)',
+      base: DEFAULTS.build.legal.map((v) => `RM${v}`).join(', '),
+      current: inputs.build.legal.map((v) => `RM${v}`).join(', '),
+      changed: JSON.stringify(inputs.build.legal) !== JSON.stringify(DEFAULTS.build.legal),
     },
     {
       category: 'Cash & PTPK Delay',
@@ -161,23 +273,23 @@ export const AssumptionsSummaryTable: React.FC<AssumptionsSummaryTableProps> = (
   const changedCount = rows.filter((r) => r.changed).length;
 
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#1c1c1e]">
-      <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-3.5 dark:border-white/[0.08] bg-[#f5f5f7]/50 dark:bg-[#161617]/50">
+    <div className="w-full overflow-hidden rounded-2xl border border-subtle bg-surface shadow-xs">
+      <div className="flex items-center justify-between border-b border-subtle px-5 py-3.5 bg-subtle/40">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">
             Model Assumptions & Parameters Audit
           </h3>
-          <p className="text-xs text-[#86868b]">
+          <p className="text-xs text-ink-muted">
             Current configuration compared with official Base spreadsheet defaults
           </p>
         </div>
         <div className="text-xs font-sans">
           {changedCount === 0 ? (
-            <span className="text-[#34c759] font-medium">
+            <span className="text-ink font-medium">
               Matches Base Defaults
             </span>
           ) : (
-            <span className="text-[#ff9500] font-medium font-mono-numbers">
+            <span className="text-accent font-medium font-mono-numbers">
               {changedCount} driver{changedCount > 1 ? 's' : ''} modified from Base
             </span>
           )}
@@ -187,45 +299,45 @@ export const AssumptionsSummaryTable: React.FC<AssumptionsSummaryTableProps> = (
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-black/[0.06] bg-[#f5f5f7]/30 text-[#86868b] dark:border-white/[0.08] dark:bg-[#161617]/30">
-              <th className="py-3 px-3.5 font-medium font-sans">Category</th>
-              <th className="py-3 px-3.5 font-medium font-sans">Driver / Lever</th>
-              <th className="py-3 px-3.5 font-medium font-sans">Base Default</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Active Value</th>
-              <th className="py-3 px-3.5 font-medium text-center font-sans w-24">Status</th>
+            <tr className="border-b border-subtle bg-subtle/60 text-ink">
+              <th className="py-3 px-3.5 font-semibold font-sans">Category</th>
+              <th className="py-3 px-3.5 font-semibold font-sans">Driver / Lever</th>
+              <th className="py-3 px-3.5 font-semibold font-sans">Base Default</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Active Value</th>
+              <th className="py-3 px-3.5 font-semibold text-center font-sans w-24">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/[0.04] dark:divide-white/[0.04]">
+          <tbody className="divide-y divide-subtle/50">
             {rows.map((row, idx) => (
               <tr
                 key={idx}
-                className={`hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors ${
-                  row.changed ? 'bg-[#ff9500]/[0.04]' : ''
+                className={`hover:bg-subtle/30 transition-colors ${
+                  row.changed ? 'bg-accent/5' : ''
                 }`}
               >
-                <td className="py-2.5 px-3.5 text-[#86868b] font-medium">
+                <td className="py-2.5 px-3.5 text-ink-muted font-medium">
                   {row.category}
                 </td>
-                <td className="py-2.5 px-3.5 text-[#1d1d1f] dark:text-[#f5f5f7] font-medium">
+                <td className="py-2.5 px-3.5 text-ink font-medium">
                   {row.name}
                 </td>
-                <td className="py-2.5 px-3.5 text-[#86868b] font-mono-numbers">{row.base}</td>
+                <td className="py-2.5 px-3.5 text-ink-muted font-mono-numbers">{row.base}</td>
                 <td
                   className={`py-2.5 px-3.5 text-right font-mono-numbers font-medium ${
                     row.changed
-                      ? 'text-[#ff9500] font-semibold'
-                      : 'text-[#1d1d1f] dark:text-[#f5f5f7]'
+                      ? 'text-accent font-semibold'
+                      : 'text-ink'
                   }`}
                 >
                   {row.current}
                 </td>
                 <td className="py-2.5 px-3.5 text-center">
                   {row.changed ? (
-                    <span className="text-[10px] text-[#ff9500] bg-[#ff9500]/10 px-2 py-0.5 rounded-full font-medium">
+                    <span className="text-[10px] text-accent bg-accent/10 px-2 py-0.5 rounded-full font-medium">
                       Modified
                     </span>
                   ) : (
-                    <span className="text-[10px] text-[#86868b]">Default</span>
+                    <span className="text-[10px] text-ink-muted">Default</span>
                   )}
                 </td>
               </tr>

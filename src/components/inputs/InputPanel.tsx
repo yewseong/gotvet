@@ -4,15 +4,23 @@ import { DEFAULTS } from '../../engine/engine';
 import { SimulationInputs } from '../../engine/types';
 import { SliderWithInput } from './SliderWithInput';
 import { YearGridInput } from './YearGridInput';
+import { MonthGridInput } from './MonthGridInput';
 import { InfoTooltip } from './InfoTooltip';
+import { formatCurrency } from '../../utils/urlState';
 
 interface InputPanelProps {
   inputs: SimulationInputs;
   onChange: (newInputs: SimulationInputs) => void;
   onReset: () => void;
+  buildTotal?: number;
 }
 
-export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onReset }) => {
+export const InputPanel: React.FC<InputPanelProps> = ({
+  inputs,
+  onChange,
+  onReset,
+  buildTotal = 113105,
+}) => {
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     growth: true,
     students: true,
@@ -75,23 +83,23 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
     : undefined;
 
   return (
-    <div className="flex h-full flex-col bg-[#f5f5f7] dark:bg-[#161617] border-r border-black/[0.06] dark:border-white/[0.08]">
+    <div className="flex h-full flex-col bg-bg border-r border-subtle">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-3.5 dark:border-white/[0.08] bg-white/50 dark:bg-[#1c1c1e]/50 backdrop-blur-md">
+      <div className="flex items-center justify-between border-b border-subtle px-5 py-3.5 bg-surface/80 backdrop-blur-md">
         <div>
-          <h2 className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight">
+          <h2 className="text-[13px] font-semibold text-ink tracking-tight">
             Drivers & Assumptions
           </h2>
-          <p className="text-[11px] text-[#86868b]">
+          <p className="text-[11px] text-ink-muted">
             Adjust growth, unit pricing, cohorts & costs
           </p>
         </div>
         <button
           onClick={onReset}
-          className="flex items-center gap-1 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#2c2c2e] px-2.5 py-1 text-xs font-medium text-[#1d1d1f] hover:bg-black/[0.04] dark:text-[#f5f5f7] dark:hover:bg-white/[0.08] transition-all active:scale-95"
+          className="flex items-center gap-1 rounded-full border border-subtle bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-subtle/50 transition-all active:scale-95 cursor-pointer"
           title="Reset all drivers to Base spreadsheet defaults"
         >
-          <RotateCcw className="w-3 h-3 text-[#86868b]" />
+          <RotateCcw className="w-3 h-3 text-ink-muted" />
           <span>Reset</span>
         </button>
       </div>
@@ -99,16 +107,16 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
       {/* Scrollable sections */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
         {/* 1. Growth */}
-        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
           <button
             onClick={() => toggleSection('growth')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
           >
             <span>1. Growth & TVET Network</span>
-            {openSections.growth ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+            {openSections.growth ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
           </button>
           {openSections.growth && (
-            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+            <div className="px-3.5 pb-3 border-t border-subtle/50">
               <SliderWithInput
                 label="Centres Month 1"
                 value={inputs.revenue.centresMonth1}
@@ -137,16 +145,16 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
         </div>
 
         {/* 2. Students & Repayment */}
-        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
           <button
             onClick={() => toggleSection('students')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
           >
             <span>2. Students & Repayment Cohorts</span>
-            {openSections.students ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+            {openSections.students ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
           </button>
           {openSections.students && (
-            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+            <div className="px-3.5 pb-3 border-t border-subtle/50">
               <SliderWithInput
                 label="Students Per Intake"
                 value={inputs.revenue.studentsPerIntake}
@@ -159,12 +167,12 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                 onChange={(v) => updateRevenue('studentsPerIntake', v)}
               />
 
-              <div className="py-2.5 border-b border-black/[0.04] dark:border-white/[0.04] flex items-center justify-between text-xs">
+              <div className="py-2.5 border-b border-subtle/50 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">Intakes Per Year</span>
+                  <span className="font-medium text-ink">Intakes Per Year</span>
                   <InfoTooltip text="Fixed at 2 intakes/year in v1 model specification" />
                 </div>
-                <span className="font-mono-numbers text-[#86868b] font-medium bg-black/[0.04] dark:bg-white/[0.08] px-2.5 py-0.5 rounded-full text-xs">
+                <span className="font-mono-numbers text-ink-muted font-medium bg-subtle/60 px-2.5 py-0.5 rounded-full text-xs">
                   2 (Locked in v1)
                 </span>
               </div>
@@ -260,16 +268,16 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
         </div>
 
         {/* 3. Pricing & Monetization */}
-        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
           <button
             onClick={() => toggleSection('pricing')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
           >
             <span>3. Pricing & Monetization</span>
-            {openSections.pricing ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+            {openSections.pricing ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
           </button>
           {openSections.pricing && (
-            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+            <div className="px-3.5 pb-3 border-t border-subtle/50">
               <SliderWithInput
                 label="Base Collection Fee Rate"
                 value={inputs.revenue.baseFeeRate}
@@ -297,21 +305,21 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
               />
 
               {/* Centre Pricing Model Toggle */}
-              <div className="py-2.5 border-b border-black/[0.04] dark:border-white/[0.04]">
+              <div className="py-2.5 border-b border-subtle/50">
                 <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                  <span className="font-medium text-ink">
                     Centre Pricing Model
                   </span>
                   <InfoTooltip text="Choose between flat monthly software fee per active centre or per-enrolled-student fee" />
                 </div>
-                <div className="grid grid-cols-2 gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08]">
+                <div className="grid grid-cols-2 gap-1 rounded-full bg-subtle/60 p-1">
                   <button
                     type="button"
                     onClick={() => updateRevenue('centrePricing', 1)}
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-150 cursor-pointer ${
                       inputs.revenue.centrePricing === 1
-                        ? 'bg-white text-[#1d1d1f] shadow-xs dark:bg-[#323236] dark:text-white'
-                        : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white'
+                        ? 'bg-accent text-white shadow-xs'
+                        : 'text-ink hover:text-ink-muted'
                     }`}
                   >
                     Flat RM/Month
@@ -319,10 +327,10 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                   <button
                     type="button"
                     onClick={() => updateRevenue('centrePricing', 2)}
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-150 cursor-pointer ${
                       inputs.revenue.centrePricing === 2
-                        ? 'bg-white text-[#1d1d1f] shadow-xs dark:bg-[#323236] dark:text-white'
-                        : 'text-[#86868b] hover:text-[#1d1d1f] dark:hover:text-white'
+                        ? 'bg-accent text-white shadow-xs'
+                        : 'text-ink hover:text-ink-muted'
                     }`}
                   >
                     Per New Student
@@ -385,34 +393,34 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
         </div>
 
         {/* 4. Stepped Baseline & Repayment */}
-        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
           <button
             onClick={() => toggleSection('repayment')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
           >
             <span>4. Stepped Baseline & Repayment</span>
-            {openSections.repayment ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+            {openSections.repayment ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
           </button>
           {openSections.repayment && (
-            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04] text-xs">
-              <p className="text-[11px] text-[#86868b] py-2">
+            <div className="px-3.5 pb-3 border-t border-subtle/50 text-xs">
+              <p className="text-[11px] text-ink-muted py-2">
                 Contractual stepped baseline (42% / 37% / 32%) vs platform performance rate
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-[11px]">
                   <thead>
-                    <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-[#86868b]">
+                    <tr className="border-b border-subtle text-ink-muted">
                       <th className="py-1">Year</th>
                       <th className="py-1 text-right">Baseline</th>
                       <th className="py-1 text-right">Platform</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black/[0.04] dark:divide-white/[0.04] font-mono-numbers">
+                  <tbody className="divide-y divide-subtle/40 font-mono-numbers">
                     {[0, 1, 2, 3, 4, 5].map((idx) => {
                       const yrLabel = idx === 5 ? 'Yr 6+' : `Yr ${idx + 1}`;
                       return (
                         <tr key={idx}>
-                          <td className="py-1.5 font-sans text-[#1d1d1f] dark:text-[#f5f5f7]">
+                          <td className="py-1.5 font-sans text-ink">
                             {yrLabel}
                           </td>
                           <td className="py-1.5 text-right">
@@ -434,9 +442,9 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                                 next[idx] = parseFloat(e.target.value) / 100;
                                 updateRevenue('baseline', next);
                               }}
-                              className="w-14 rounded-lg border border-black/[0.1] bg-[#f5f5f7] px-1 py-0.5 text-right text-xs dark:bg-[#2c2c2e] dark:border-white/[0.14]"
+                              className="w-14 rounded-lg border border-subtle bg-bg px-1 py-0.5 text-right text-xs text-ink focus:border-accent focus:bg-surface"
                             />
-                            <span className="ml-1 text-[#86868b]">%</span>
+                            <span className="ml-1 text-ink-muted">%</span>
                           </td>
                           <td className="py-1.5 text-right">
                             <input
@@ -457,9 +465,9 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                                 next[idx] = parseFloat(e.target.value) / 100;
                                 updateRevenue('platformRate', next);
                               }}
-                              className="w-14 rounded-lg border border-black/[0.1] bg-[#f5f5f7] px-1 py-0.5 text-right text-xs font-semibold text-[#0071e3] dark:bg-[#2c2c2e] dark:border-white/[0.14]"
+                              className="w-14 rounded-lg border border-subtle bg-bg px-1 py-0.5 text-right text-xs font-semibold text-accent focus:border-accent focus:bg-surface"
                             />
-                            <span className="ml-1 text-[#86868b]">%</span>
+                            <span className="ml-1 text-ink-muted">%</span>
                           </td>
                         </tr>
                       );
@@ -472,16 +480,16 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
         </div>
 
         {/* 5. Reactivation */}
-        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
           <button
             onClick={() => toggleSection('reactivation')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
           >
             <span>5. Reactivation of Non-Paying Borrowers</span>
-            {openSections.reactivation ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+            {openSections.reactivation ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
           </button>
           {openSections.reactivation && (
-            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+            <div className="px-3.5 pb-3 border-t border-subtle/50">
               <SliderWithInput
                 label="Reactivation Fee Rate"
                 value={inputs.revenue.reactivationFeeRate}
@@ -510,16 +518,16 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
         </div>
 
         {/* 6. Team & Staff Plan */}
-        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
           <button
             onClick={() => toggleSection('team')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
           >
             <span>6. Team & Headcount Plan</span>
-            {openSections.team ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+            {openSections.team ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
           </button>
           {openSections.team && (
-            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04] text-xs">
+            <div className="px-3.5 pb-3 border-t border-subtle/50 text-xs">
               <SliderWithInput
                 label="Employer Statutory Rate"
                 value={inputs.costs.statutoryRate}
@@ -545,25 +553,25 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
               />
 
               <div className="mt-3">
-                <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] block mb-1">
+                <span className="font-semibold text-ink block mb-1">
                   Role Headcount & Salary Matrix
                 </span>
                 <div className="overflow-x-auto">
                   <table className="w-full text-[11px] text-left">
                     <thead>
-                      <tr className="border-b border-black/[0.06] text-[#86868b]">
+                      <tr className="border-b border-subtle text-ink-muted">
                         <th className="py-1">Role</th>
                         <th className="py-1 text-right">Paid</th>
                         <th className="py-1 text-right">Market</th>
                         <th className="py-1 text-center">Y1-Y5</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-black/[0.04] font-mono-numbers">
+                    <tbody className="divide-y divide-subtle/40 font-mono-numbers">
                       {inputs.costs.roles.map((role, rIdx) => (
                         <tr key={rIdx}>
-                          <td className="py-1.5 font-sans pr-2 max-w-[120px] truncate" title={role.name}>
+                          <td className="py-1.5 font-sans pr-2 max-w-[120px] truncate text-ink" title={role.name}>
                             {role.name}
-                            {role.field && <span className="ml-1 text-[9px] text-[#0071e3]">(field)</span>}
+                            {role.field && <span className="ml-1 text-[9px] text-accent">(field)</span>}
                           </td>
                           <td className="py-1.5 text-right">
                             <input
@@ -577,7 +585,7 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                                 nextRoles[rIdx] = { ...role, salary: parseFloat(e.target.value) || 0 };
                                 updateCosts('roles', nextRoles);
                               }}
-                              className="w-14 rounded-lg border border-black/[0.1] px-1 py-0.5 text-right text-xs bg-[#f5f5f7] dark:bg-[#2c2c2e]"
+                              className="w-14 rounded-lg border border-subtle px-1 py-0.5 text-right text-xs bg-bg text-ink focus:border-accent focus:bg-surface"
                             />
                           </td>
                           <td className="py-1.5 text-right">
@@ -593,8 +601,8 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                                 nextRoles[rIdx] = { ...role, market: parseFloat(e.target.value) || 0 };
                                 updateCosts('roles', nextRoles);
                               }}
-                              className={`w-14 rounded-lg border border-black/[0.1] px-1 py-0.5 text-right text-xs bg-[#f5f5f7] dark:bg-[#2c2c2e] ${
-                                rIdx >= 5 ? 'opacity-30 bg-black/[0.02]' : ''
+                              className={`w-14 rounded-lg border border-subtle px-1 py-0.5 text-right text-xs bg-bg text-ink focus:border-accent focus:bg-surface ${
+                                rIdx >= 5 ? 'opacity-30 bg-subtle/20' : ''
                               }`}
                             />
                           </td>
@@ -621,7 +629,7 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                                     nextRoles[rIdx] = { ...role, heads: nextHeads };
                                     updateCosts('roles', nextRoles);
                                   }}
-                                  className="w-6 rounded border border-black/[0.08] py-0.5 text-center text-[10px] bg-[#f5f5f7] dark:bg-[#2c2c2e]"
+                                  className="w-6 rounded border border-subtle py-0.5 text-center text-[10px] bg-bg text-ink focus:border-accent focus:bg-surface"
                                 />
                               ))}
                             </div>
@@ -637,16 +645,16 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
         </div>
 
         {/* 7. Operating Costs */}
-        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
           <button
             onClick={() => toggleSection('operating')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
           >
             <span>7. Operating Costs & PTPK Delay</span>
-            {openSections.operating ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+            {openSections.operating ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
           </button>
           {openSections.operating && (
-            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+            <div className="px-3.5 pb-3 border-t border-subtle/50">
               <SliderWithInput
                 label="PTPK Payment Timing Delay"
                 value={inputs.costs.ptpkPaymentDelayMonths}
@@ -667,6 +675,18 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                 step={100}
                 tooltip="Monthly AWS, GCP, SaaS tools expense by year"
                 onChange={(vals) => updateCosts('cloudPerMonth', vals)}
+              />
+
+              <YearGridInput
+                label="Office and utilities"
+                values={inputs.costs.officePerMonth}
+                defaultValues={DEFAULTS.costs.officePerMonth}
+                unit="RM/month"
+                min={0}
+                max={50000}
+                step={500}
+                tooltip="Monthly office rental, utilities, and general facility overheads"
+                onChange={(vals) => updateCosts('officePerMonth', vals)}
               />
 
               <YearGridInput
@@ -698,6 +718,19 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                 unit="%"
                 tooltip="Share of centres brought via partner referral networks"
                 onChange={(vals) => updateCosts('referredShare', vals)}
+              />
+
+              <YearGridInput
+                label="Average referral commission rate (on centre fees)"
+                values={inputs.costs.referralRate}
+                defaultValues={DEFAULTS.costs.referralRate}
+                isPercent={true}
+                min={0}
+                max={50}
+                step={1}
+                unit="%"
+                tooltip="Average referral commission rate (on centre fees)"
+                onChange={(vals) => updateCosts('referralRate', vals)}
               />
 
               <YearGridInput
@@ -755,16 +788,16 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
         </div>
 
         {/* 8. Platform Build */}
-        <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] dark:border-white/[0.08] dark:bg-[#1c1c1e] overflow-hidden">
+        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
           <button
             onClick={() => toggleSection('build')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-[#1d1d1f] dark:text-[#f5f5f7]"
+            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
           >
             <span>8. Platform Build (Months 1–6)</span>
-            {openSections.build ? <ChevronDown className="w-4 h-4 text-[#86868b]" /> : <ChevronRight className="w-4 h-4 text-[#86868b]" />}
+            {openSections.build ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
           </button>
           {openSections.build && (
-            <div className="px-3.5 pb-3 border-t border-black/[0.04] dark:border-white/[0.04]">
+            <div className="px-3.5 pb-3 border-t border-subtle/50">
               <SliderWithInput
                 label="Build Contingency"
                 value={inputs.build.contingency}
@@ -814,6 +847,92 @@ export const InputPanel: React.FC<InputPanelProps> = ({ inputs, onChange, onRese
                 tooltip="Share of Tech Lead time allocated in months 4-6 (default 15%)"
                 onChange={(v) => updateBuild('techLeadShareAfterLaunch', v)}
               />
+
+              <MonthGridInput
+                label="AI coding tools"
+                values={inputs.build.aiCodingTools}
+                defaultValues={DEFAULTS.build.aiCodingTools}
+                unit="RM"
+                min={0}
+                max={50000}
+                step={5}
+                tooltip="AI coding assistant tools over Months 1–6"
+                onChange={(vals) => updateBuild('aiCodingTools', vals)}
+              />
+
+              <MonthGridInput
+                label="AI model usage (testing and pilot)"
+                values={inputs.build.aiModelUsage}
+                defaultValues={DEFAULTS.build.aiModelUsage}
+                unit="RM"
+                min={0}
+                max={50000}
+                step={5}
+                tooltip="LLM API and inference usage during build, testing and pilot"
+                onChange={(vals) => updateBuild('aiModelUsage', vals)}
+              />
+
+              <MonthGridInput
+                label="UI kit"
+                values={inputs.build.uiKit}
+                defaultValues={DEFAULTS.build.uiKit}
+                unit="RM"
+                min={0}
+                max={50000}
+                step={5}
+                tooltip="Commercial UI component libraries and design assets"
+                onChange={(vals) => updateBuild('uiKit', vals)}
+              />
+
+              <MonthGridInput
+                label="Payment gateway set-up"
+                values={inputs.build.paymentGatewaySetup}
+                defaultValues={DEFAULTS.build.paymentGatewaySetup}
+                unit="RM"
+                min={0}
+                max={50000}
+                step={5}
+                tooltip="Payment gateway onboarding, merchant account setup and escrow integration"
+                onChange={(vals) => updateBuild('paymentGatewaySetup', vals)}
+              />
+
+              <MonthGridInput
+                label="Security review and penetration test"
+                values={inputs.build.securityReview}
+                defaultValues={DEFAULTS.build.securityReview}
+                unit="RM"
+                min={0}
+                max={50000}
+                step={5}
+                tooltip="Third-party penetration testing and security audit"
+                onChange={(vals) => updateBuild('securityReview', vals)}
+              />
+
+              <MonthGridInput
+                label="Legal: PDPA, terms, PTPK data agreement"
+                values={inputs.build.legal}
+                defaultValues={DEFAULTS.build.legal}
+                unit="RM"
+                min={0}
+                max={50000}
+                step={5}
+                tooltip="Legal counsel fees for Personal Data Protection Act compliance, platform terms, and PTPK data agreement"
+                onChange={(vals) => updateBuild('legal', vals)}
+              />
+
+              <div className="mt-4 rounded-xl border border-subtle bg-subtle/40 p-3.5 flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-semibold text-ink block">
+                    Total Platform Build Cost
+                  </span>
+                  <span className="text-[11px] text-ink-muted">
+                    Months 1–6 initial investment
+                  </span>
+                </div>
+                <span className="text-sm font-bold font-mono-numbers text-ink">
+                  {formatCurrency(buildTotal, 0)}
+                </span>
+              </div>
             </div>
           )}
         </div>

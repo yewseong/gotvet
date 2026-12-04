@@ -19,12 +19,12 @@ export const AnnualCostsTable: React.FC<AnnualCostsTableProps> = ({ years }) => 
   };
 
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#1c1c1e]">
-      <div className="border-b border-black/[0.06] px-5 py-3.5 dark:border-white/[0.08] bg-[#f5f5f7]/50 dark:bg-[#161617]/50">
-        <h3 className="text-sm font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+    <div className="w-full overflow-hidden rounded-2xl border border-subtle bg-surface shadow-xs">
+      <div className="border-b border-subtle px-5 py-3.5 bg-subtle/40">
+        <h3 className="text-sm font-semibold tracking-tight text-ink">
           Annual Costs, Operating Profit & Cash (Spreadsheet Summary Rows 17–23)
         </h3>
-        <p className="text-xs text-[#86868b]">
+        <p className="text-xs text-ink-muted">
           Expenditure by category, operating profit margin, and cumulative cash reserves (All figures in RM)
         </p>
       </div>
@@ -32,93 +32,93 @@ export const AnnualCostsTable: React.FC<AnnualCostsTableProps> = ({ years }) => 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-black/[0.06] bg-[#f5f5f7]/30 text-[#86868b] dark:border-white/[0.08] dark:bg-[#161617]/30">
-              <th className="py-3 px-3.5 font-medium font-sans">Year</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Total Revenue</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Staff & Statutory</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Commissions</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Marketing</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Tech, Ops & Build</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Office, Travel, Legal</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans text-[#ff3b30]">Total Costs</th>
-              <th className="py-3 px-3.5 font-semibold text-right font-sans text-[#1d1d1f] dark:text-[#f5f5f7]">
+            <tr className="border-b border-subtle bg-subtle/60 text-ink">
+              <th className="py-3 px-3.5 font-semibold font-sans">Year</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Total Revenue</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Staff & Statutory</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Commissions</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Marketing</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Tech, Ops & Build</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Office, Travel, Legal</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Total Costs</th>
+              <th className="py-3 px-3.5 font-bold text-right font-sans text-ink">
                 Operating Profit
               </th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Year-End Cash</th>
-              <th className="py-3 px-3.5 font-medium text-right font-sans">Headcount</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Year-End Cash</th>
+              <th className="py-3 px-3.5 font-semibold text-right font-sans">Headcount</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/[0.04] dark:divide-white/[0.04] font-mono-numbers">
+          <tbody className="divide-y divide-subtle/50 font-mono-numbers">
             {years.map((y) => (
               <tr
                 key={y.year}
-                className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+                className="hover:bg-subtle/30 transition-colors"
               >
-                <td className="py-3 px-3.5 font-sans font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                <td className="py-3 px-3.5 font-sans font-medium text-ink">
                   Year {y.year}
                 </td>
-                <td className="py-3 px-3.5 text-right text-[#1d1d1f] dark:text-[#f5f5f7]">
+                <td className="py-3 px-3.5 text-right text-ink font-medium">
                   {formatCurrency(y.revenue, 2)}
                 </td>
-                <td className="py-3 px-3.5 text-right text-[#86868b] dark:text-slate-300">
+                <td className="py-3 px-3.5 text-right text-ink-muted">
                   {formatCurrency(y.staff, 2)}
                 </td>
-                <td className="py-3 px-3.5 text-right text-[#86868b] dark:text-slate-300">
+                <td className="py-3 px-3.5 text-right text-ink-muted">
                   {formatCurrency(y.commissions, 2)}
                 </td>
-                <td className="py-3 px-3.5 text-right text-[#86868b] dark:text-slate-300">
+                <td className="py-3 px-3.5 text-right text-ink-muted">
                   {formatCurrency(y.marketing, 2)}
                 </td>
-                <td className="py-3 px-3.5 text-right text-[#86868b] dark:text-slate-300">
+                <td className="py-3 px-3.5 text-right text-ink-muted">
                   {formatCurrency(y.techOpsBuild, 2)}
                 </td>
-                <td className="py-3 px-3.5 text-right text-[#86868b] dark:text-slate-300">
+                <td className="py-3 px-3.5 text-right text-ink-muted">
                   {formatCurrency(y.officeTravelLegal, 2)}
                 </td>
-                <td className="py-3 px-3.5 text-right font-medium text-[#ff3b30]">
+                <td className="py-3 px-3.5 text-right font-medium text-ink">
                   {formatCurrency(y.costs, 2)}
                 </td>
                 <td
                   className={`py-3 px-3.5 text-right font-semibold ${
-                    y.profit >= 0 ? 'text-[#34c759]' : 'text-[#ff3b30]'
+                    y.profit >= 0 ? 'text-ink' : 'text-negative'
                   }`}
                 >
                   {formatCurrency(y.profit, 2)}
                 </td>
                 <td
                   className={`py-3 px-3.5 text-right font-medium ${
-                    y.yearEndCash >= 0 ? 'text-[#0071e3]' : 'text-[#ff3b30]'
+                    y.yearEndCash >= 0 ? 'text-ink' : 'text-negative'
                   }`}
                 >
                   {formatCurrency(y.yearEndCash, 2)}
                 </td>
-                <td className="py-3 px-3.5 text-right text-[#1d1d1f] dark:text-[#f5f5f7]">
+                <td className="py-3 px-3.5 text-right text-ink">
                   {y.headcount}
                 </td>
               </tr>
             ))}
           </tbody>
           <tfoot>
-            <tr className="border-t border-black/[0.1] bg-[#f5f5f7]/70 font-mono-numbers font-semibold text-[#1d1d1f] dark:border-white/[0.12] dark:bg-[#161617]/70 dark:text-[#f5f5f7]">
+            <tr className="border-t border-subtle bg-subtle/80 font-mono-numbers font-semibold text-ink">
               <td className="py-3.5 px-3.5 font-sans">5-Year Total</td>
-              <td className="py-3.5 px-3.5 text-right">{formatCurrency(totals.revenue, 2)}</td>
+              <td className="py-3.5 px-3.5 text-right text-ink font-bold">{formatCurrency(totals.revenue, 2)}</td>
               <td className="py-3.5 px-3.5 text-right">{formatCurrency(totals.staff, 2)}</td>
               <td className="py-3.5 px-3.5 text-right">{formatCurrency(totals.commissions, 2)}</td>
               <td className="py-3.5 px-3.5 text-right">{formatCurrency(totals.marketing, 2)}</td>
               <td className="py-3.5 px-3.5 text-right">{formatCurrency(totals.techOpsBuild, 2)}</td>
               <td className="py-3.5 px-3.5 text-right">{formatCurrency(totals.officeTravelLegal, 2)}</td>
-              <td className="py-3.5 px-3.5 text-right text-[#ff3b30]">
+              <td className="py-3.5 px-3.5 text-right font-semibold text-ink">
                 {formatCurrency(totals.costs, 2)}
               </td>
               <td
                 className={`py-3.5 px-3.5 text-right font-bold ${
-                  totals.profit >= 0 ? 'text-[#34c759]' : 'text-[#ff3b30]'
+                  totals.profit >= 0 ? 'text-ink' : 'text-negative'
                 }`}
               >
                 {formatCurrency(totals.profit, 2)}
               </td>
-              <td className="py-3.5 px-3.5 text-right text-[#86868b] font-normal">—</td>
-              <td className="py-3.5 px-3.5 text-right text-[#86868b] font-normal">—</td>
+              <td className="py-3.5 px-3.5 text-right text-ink-muted font-normal">—</td>
+              <td className="py-3.5 px-3.5 text-right text-ink-muted font-normal">—</td>
             </tr>
           </tfoot>
         </table>
