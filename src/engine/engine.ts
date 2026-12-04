@@ -72,13 +72,22 @@ export const DEFAULT_BUILD: BuildInputs = {
   techLeadSalary: 12000,
   developerSalary: 6500,
   techLeadShareAfterLaunch: 0.15,
-  contingency: 0,
+  projectCap: 138000,
+  modules: [
+    { name: 'Shared foundations', budget: 6380 },
+    { name: 'A · Centre portal and AI-assisted PTPK applications', budget: 19150 },
+    { name: 'B · Student app', budget: 8605 },
+    { name: 'C · Employer portal', budget: 12025 },
+    { name: 'D · PTPK collection engine', budget: 27465 },
+    { name: 'E · Agent portal', budget: 4900 },
+    { name: 'F · Job board', budget: 2450 },
+  ],
+  securityReview: [0, 0, 10000, 0, 0, 0],
+  cloudHosting: [800, 800, 800, 800, 800, 800],
   aiCodingTools: [810, 810, 810, 405, 405, 405],
   aiModelUsage: [0, 0, 500, 500, 500, 500],
   uiKit: [1000, 0, 0, 0, 0, 0],
   paymentGatewaySetup: [1000, 0, 0, 0, 0, 0],
-  securityReview: [0, 0, 6000, 0, 0, 0],
-  legal: [7000, 0, 0, 0, 0, 0],
 };
 
 export const DEFAULTS: SimulationInputs = {
@@ -176,22 +185,17 @@ export function simulate(inp: SimulationInputs): SimulationResult {
     c.roles.filter((ro) => ro.field).reduce((a, ro) => a + ro.heads[y], 0)
   );
 
-  const buildMonthly = [0, 1, 2, 3, 4, 5].map((i) => {
-    const team =
-      i < 3
-        ? (b.techLeadSalary + b.developerSalary) * (1 + c.statutoryRate)
-        : (b.developerSalary + b.techLeadSalary * b.techLeadShareAfterLaunch) * (1 + c.statutoryRate);
-    return (
-      (team +
-        b.aiCodingTools[i] +
-        b.aiModelUsage[i] +
-        b.uiKit[i] +
-        b.paymentGatewaySetup[i] +
-        b.securityReview[i] +
-        b.legal[i]) *
-      (1 + b.contingency)
-    );
-  });
+  const moduleTotal = b.modules.reduce((a, m) => a + m.budget, 0);
+  const pilot = (b.developerSalary + b.techLeadSalary * b.techLeadShareAfterLaunch) * (1 + c.statutoryRate);
+  const subtotal = [0, 1, 2, 3, 4, 5].map((i) =>
+    (i < 3 ? moduleTotal / 3 : pilot) + b.securityReview[i] + b.cloudHosting[i] + b.aiCodingTools[i]
+    + b.aiModelUsage[i] + b.uiKit[i] + b.paymentGatewaySetup[i]);
+  const subtotalSum = subtotal.reduce((a, v) => a + v, 0);
+  // Contingency = balance up to the cap, never negative
+  const capFactor = subtotalSum > 0 ? Math.max(b.projectCap / subtotalSum - 1, 0) : 0;
+  const buildMonthly = subtotal.map((v, i) => v * (1 + capFactor) - b.cloudHosting[i]);
+  const buildContingency = subtotalSum * capFactor;
+  const buildProjectTotal = subtotalSum + buildContingency;
 
   // ---- 4. Monthly engine ----
   const conv = (newC: number[], curve: number[], M: number) => {
@@ -345,5 +349,8 @@ export function simulate(inp: SimulationInputs): SimulationResult {
     pc,
     kpis,
     buildMonthly,
+    buildSubtotal: subtotalSum,
+    buildContingency,
+    buildProjectTotal,
   };
 }

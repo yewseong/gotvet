@@ -49,17 +49,23 @@ export interface CostInputs {
   ptpkPaymentDelayMonths: number;
 }
 
+export interface BuildModule {
+  name: string;
+  budget: number;
+}
+
 export interface BuildInputs {
-  techLeadSalary: number;
+  techLeadSalary: number;            // used for the pilot team, months 4–6
   developerSalary: number;
   techLeadShareAfterLaunch: number;
-  contingency: number;
-  aiCodingTools: [number, number, number, number, number, number];
-  aiModelUsage: [number, number, number, number, number, number];
-  uiKit: [number, number, number, number, number, number];
-  paymentGatewaySetup: [number, number, number, number, number, number];
-  securityReview: [number, number, number, number, number, number];
-  legal: [number, number, number, number, number, number];
+  projectCap: number;                // total project cost cap, RM
+  modules: BuildModule[];            // budgets spread evenly over months 1–3
+  securityReview: number[];          // 6 values, months 1–6
+  cloudHosting: number[];            // 6 values; subtracted again because it is already in operating costs
+  aiCodingTools: number[];
+  aiModelUsage: number[];
+  uiKit: number[];
+  paymentGatewaySetup: number[];
 }
 
 export interface SimulationInputs {
@@ -150,4 +156,7 @@ export interface SimulationResult {
   pc: PerCentreCurves;
   kpis: SimulationKPIs;
   buildMonthly: number[];
+  buildSubtotal: number;
+  buildContingency: number;
+  buildProjectTotal: number;
 }

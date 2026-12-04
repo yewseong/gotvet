@@ -17,7 +17,7 @@ export function getPreset(name: 'Base' | 'Conservative' | 'Optimistic'): Simulat
     base.revenue.reactivatedTargets = [150, 500, 1000, 1500, 2000];
     base.revenue.platformRate = [0.65, 0.55, 0.47, 0.41, 0.37, 0.33];
     base.revenue.alumniFactor = 0.50;
-    base.build.contingency = 0.10;
+    base.build.projectCap = 151800;
     return base;
   }
 

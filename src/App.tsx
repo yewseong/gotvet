@@ -138,7 +138,12 @@ export default function App() {
           <div className="flex items-center gap-3 text-xs">
             <div className="flex items-center gap-1.5 text-accent font-medium">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span className="text-ink">Spreadsheet Revision 75: Exact Match (±0.01 RM)</span>
+              <span
+                className="text-ink font-medium"
+                title="Revision 76 validated: Funding needed RM321,043.10 (±0.01), lowest cash month 18, first profitable month 7"
+              >
+                Spreadsheet Revision 76: Exact Match (±0.01 RM)
+              </span>
             </div>
             <span className="text-subtle hidden sm:inline">|</span>
             <span className="text-ink-muted hidden sm:inline">
@@ -317,7 +322,7 @@ export default function App() {
               of the 12-month pilot."
             </p>
             <div className="mt-3 text-[11px] text-ink-muted">
-              [PLATFORM NAME] Projection Simulator · PTPK Skills Financing Collection Business · Model Version 1.0 (Rev 75)
+              GoTVET Projection Simulator · PTPK Skills Financing Collection Business · Model Version 1.0 (Rev 76)
             </div>
           </footer>
         </main>

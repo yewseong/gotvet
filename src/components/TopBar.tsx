@@ -68,7 +68,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
           <div className="flex flex-col">
             <span className="font-display text-[15px] font-bold tracking-tight text-ink whitespace-nowrap">
-              [PLATFORM NAME]
+              GoTVET
             </span>
             <span className="text-[11px] text-ink-muted tracking-normal whitespace-nowrap hidden sm:inline">
               5-Year Financial Projection Simulator · TVET & PTPK Repayment

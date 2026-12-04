@@ -3,8 +3,8 @@ import { InfoTooltip } from './InfoTooltip';
 
 interface MonthGridInputProps {
   label: string;
-  values: [number, number, number, number, number, number];
-  defaultValues: [number, number, number, number, number, number];
+  values: number[];
+  defaultValues: number[];
   unit?: string;
   isPercent?: boolean;
   step?: number;
@@ -12,7 +12,7 @@ interface MonthGridInputProps {
   max?: number;
   tooltip?: string;
   warning?: string;
-  onChange: (newVals: [number, number, number, number, number, number]) => void;
+  onChange: (newVals: number[]) => void;
 }
 
 export const MonthGridInput: React.FC<MonthGridInputProps> = ({
@@ -34,7 +34,7 @@ export const MonthGridInput: React.FC<MonthGridInputProps> = ({
     const parsed = parseFloat(rawVal);
     if (isNaN(parsed)) return;
     const finalVal = isPercent ? parsed / 100 : parsed;
-    const next = [...values] as [number, number, number, number, number, number];
+    const next = [...values];
     next[index] = finalVal;
     onChange(next);
   };

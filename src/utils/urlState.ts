@@ -23,7 +23,27 @@ export function decodeStateFromUrl(): SimulationInputs | null {
     const parsed = JSON.parse(json);
     // Basic verification: must have revenue, costs, build
     if (parsed && parsed.revenue && parsed.costs && parsed.build) {
-      return parsed as SimulationInputs;
+      const mergedBuild = {
+        ...DEFAULTS.build,
+        ...parsed.build,
+      };
+      if (!Array.isArray(mergedBuild.modules)) {
+        mergedBuild.modules = cloneInputs(DEFAULTS).build.modules;
+      }
+      if (!Array.isArray(mergedBuild.cloudHosting)) {
+        mergedBuild.cloudHosting = [...DEFAULTS.build.cloudHosting];
+      }
+      if (typeof mergedBuild.projectCap !== 'number') {
+        mergedBuild.projectCap = DEFAULTS.build.projectCap;
+      }
+      delete (mergedBuild as any).contingency;
+      delete (mergedBuild as any).legal;
+
+      return {
+        revenue: { ...DEFAULTS.revenue, ...parsed.revenue },
+        costs: { ...DEFAULTS.costs, ...parsed.costs },
+        build: mergedBuild,
+      } as SimulationInputs;
     }
   } catch (err) {
     console.warn('Failed to parse state from URL:', err);

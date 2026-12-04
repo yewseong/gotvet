@@ -39,6 +39,10 @@ export const AboutModelModal: React.FC<AboutModelModalProps> = ({ onClose }) => 
       title: 'Tech Staffing Schedule',
       desc: 'Months 7–12 have no dedicated tech staff unless marketPayPhaseIn[Y1] > 0.',
     },
+    {
+      title: 'Platform Build Scope & Cap',
+      desc: 'Platform build is a fixed-price project capped at RM138,000; legal costs are in the yearly legal line. Phase 2 features (RM25,500, months 7–12) are not in this projection.',
+    },
   ];
 
   const assumptionSources = [
@@ -106,12 +110,13 @@ export const AboutModelModal: React.FC<AboutModelModalProps> = ({ onClose }) => 
               <CheckCircle className="w-5 h-5 text-accent shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-semibold text-ink text-sm">
-                  100% Spreadsheet Exact Reproduction (Revision 75)
+                  100% Spreadsheet Exact Reproduction (Revision 76)
                 </h4>
                 <p className="mt-1 text-ink-muted text-xs leading-relaxed">
                   This simulation engine matches the master "PTPK Collection Business – 5-Year Revenue Projection"
                   spreadsheet formula-by-formula. Default inputs reproduce all revenue, cost, cash, and KPI figures to
-                  within ±0.01 RM across all 60 months.
+                  within ±0.01 RM across all 60 months. Platform build is a fixed-price project capped at RM138,000;
+                  legal costs are in the yearly legal line. Phase 2 features (RM25,500, months 7–12) are not in this projection.
                 </p>
               </div>
             </div>

@@ -13,13 +13,15 @@ interface InputPanelProps {
   onChange: (newInputs: SimulationInputs) => void;
   onReset: () => void;
   buildTotal?: number;
+  showBuildModule?: boolean;
 }
 
 export const InputPanel: React.FC<InputPanelProps> = ({
   inputs,
   onChange,
   onReset,
-  buildTotal = 113105,
+  buildTotal = 133200,
+  showBuildModule = true,
 }) => {
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     growth: true,
@@ -788,154 +790,263 @@ export const InputPanel: React.FC<InputPanelProps> = ({
         </div>
 
         {/* 8. Platform Build */}
-        <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
-          <button
-            onClick={() => toggleSection('build')}
-            className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
-          >
-            <span>8. Platform Build (Months 1–6)</span>
-            {openSections.build ? <ChevronDown className="w-4 h-4 text-ink-muted" /> : <ChevronRight className="w-4 h-4 text-ink-muted" />}
-          </button>
-          {openSections.build && (
-            <div className="px-3.5 pb-3 border-t border-subtle/50">
-              <SliderWithInput
-                label="Build Contingency"
-                value={inputs.build.contingency}
-                defaultValue={DEFAULTS.build.contingency}
-                min={0}
-                max={30}
-                step={5}
-                unit="%"
-                isPercent={true}
-                tooltip="Contingency buffer added to all month 1-6 build expenses"
-                onChange={(v) => updateBuild('contingency', v)}
-              />
+        {showBuildModule && (() => {
+          const b = inputs.build;
+          const c = inputs.costs;
+          const moduleTotal = b.modules.reduce((a, m) => a + m.budget, 0);
+          const pilotTeamMonthly =
+            (b.developerSalary + b.techLeadSalary * b.techLeadShareAfterLaunch) * (1 + c.statutoryRate);
+          const subtotalMonthly = [0, 1, 2, 3, 4, 5].map(
+            (i) =>
+              (i < 3 ? moduleTotal / 3 : pilotTeamMonthly) +
+              b.securityReview[i] +
+              b.cloudHosting[i] +
+              b.aiCodingTools[i] +
+              b.aiModelUsage[i] +
+              b.uiKit[i] +
+              b.paymentGatewaySetup[i]
+          );
+          const subtotalSum = subtotalMonthly.reduce((a, v) => a + v, 0);
+          const capFactor = subtotalSum > 0 ? Math.max(b.projectCap / subtotalSum - 1, 0) : 0;
+          const buildMonthlyCalc = subtotalMonthly.map(
+            (v, i) => v * (1 + capFactor) - b.cloudHosting[i]
+          );
+          const buildContingency = subtotalSum * capFactor;
+          const buildProjectTotal = subtotalSum + buildContingency;
+          const cloudHostingTotal = b.cloudHosting.reduce((a, v) => a + v, 0);
+          const buildCostAdded = buildMonthlyCalc.reduce((a, v) => a + v, 0);
+          const isOverCap = subtotalSum > b.projectCap;
+          const overCapAmount = subtotalSum - b.projectCap;
 
-              <SliderWithInput
-                label="Tech Lead Salary (Build)"
-                value={inputs.build.techLeadSalary}
-                defaultValue={DEFAULTS.build.techLeadSalary}
-                min={5000}
-                max={25000}
-                step={500}
-                unit="RM/mo"
-                tooltip="Tech lead salary during initial 6-month product build"
-                onChange={(v) => updateBuild('techLeadSalary', v)}
-              />
+          return (
+            <div className="rounded-2xl border border-subtle bg-surface shadow-xs overflow-hidden">
+              <button
+                onClick={() => toggleSection('build')}
+                className="flex w-full items-center justify-between p-3.5 text-left font-semibold text-xs text-ink cursor-pointer"
+              >
+                <span>8. Platform Build (Months 1–6)</span>
+                {openSections.build ? (
+                  <ChevronDown className="w-4 h-4 text-ink-muted" />
+                ) : (
+                  <ChevronRight className="w-4 h-4 text-ink-muted" />
+                )}
+              </button>
+              {openSections.build && (
+                <div className="px-3.5 pb-3 border-t border-subtle/50 space-y-3">
+                  <SliderWithInput
+                    label="Total project cost cap"
+                    value={inputs.build.projectCap}
+                    defaultValue={DEFAULTS.build.projectCap}
+                    min={0}
+                    max={500000}
+                    step={1000}
+                    unit="RM"
+                    tooltip="Total contract cap on initial 6-month product build"
+                    onChange={(v) => updateBuild('projectCap', v)}
+                  />
 
-              <SliderWithInput
-                label="Developer Salary (Build)"
-                value={inputs.build.developerSalary}
-                defaultValue={DEFAULTS.build.developerSalary}
-                min={4000}
-                max={15000}
-                step={500}
-                unit="RM/mo"
-                tooltip="Full-stack developer salary during build"
-                onChange={(v) => updateBuild('developerSalary', v)}
-              />
+                  {/* Module Budget Table */}
+                  <div className="py-2.5 border-b border-subtle/50">
+                    <div className="flex items-center justify-between text-xs mb-1.5">
+                      <span className="font-semibold text-ink">Module Budgets</span>
+                      <span className="text-[11px] text-ink-muted">Months 1–3</span>
+                    </div>
+                    <div className="rounded-xl border border-subtle overflow-hidden bg-bg">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-subtle bg-subtle/40 text-ink-muted text-[11px]">
+                            <th className="py-1.5 px-2.5 font-medium">Module</th>
+                            <th className="py-1.5 px-2.5 text-right font-medium">Budget (RM)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-subtle/40 font-mono-numbers">
+                          {b.modules.map((m, idx) => (
+                            <tr key={idx} className="hover:bg-subtle/20 transition-colors">
+                              <td className="py-1.5 px-2.5 text-ink font-sans text-xs">
+                                {m.name}
+                              </td>
+                              <td className="py-1.5 px-2.5 text-right">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={200000}
+                                  step={50}
+                                  value={m.budget}
+                                  onChange={(e) => {
+                                    const next = b.modules.map((mod, i) =>
+                                      i === idx ? { ...mod, budget: parseFloat(e.target.value) || 0 } : mod
+                                    );
+                                    updateBuild('modules', next);
+                                  }}
+                                  className="w-20 rounded-lg border border-subtle bg-surface px-1.5 py-0.5 text-right font-mono-numbers text-xs text-ink focus:border-accent focus:bg-surface focus:outline-hidden"
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                          <tr className="bg-subtle/30 font-semibold border-t border-subtle">
+                            <td className="py-2 px-2.5 text-ink font-sans text-xs">Total Module Budget</td>
+                            <td className="py-2 px-2.5 text-right font-mono-numbers text-ink text-xs">
+                              {formatCurrency(moduleTotal, 0)}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="text-[11px] text-ink-muted mt-1.5 italic">Spread evenly over months 1–3.</p>
+                  </div>
 
-              <SliderWithInput
-                label="Tech Lead Share (M4-M6)"
-                value={inputs.build.techLeadShareAfterLaunch}
-                defaultValue={DEFAULTS.build.techLeadShareAfterLaunch}
-                min={0}
-                max={50}
-                step={5}
-                unit="%"
-                isPercent={true}
-                tooltip="Share of Tech Lead time allocated in months 4-6 (default 15%)"
-                onChange={(v) => updateBuild('techLeadShareAfterLaunch', v)}
-              />
+                  {/* Pilot team, months 4–6 */}
+                  <div className="py-2.5 border-b border-subtle/50">
+                    <div className="text-xs font-semibold text-ink mb-1">Pilot team, months 4–6</div>
+                    <SliderWithInput
+                      label="Tech Lead Salary"
+                      value={inputs.build.techLeadSalary}
+                      defaultValue={DEFAULTS.build.techLeadSalary}
+                      min={5000}
+                      max={25000}
+                      step={500}
+                      unit="RM/mo"
+                      tooltip="Tech lead salary during pilot team months 4–6"
+                      onChange={(v) => updateBuild('techLeadSalary', v)}
+                    />
 
-              <MonthGridInput
-                label="AI coding tools"
-                values={inputs.build.aiCodingTools}
-                defaultValues={DEFAULTS.build.aiCodingTools}
-                unit="RM"
-                min={0}
-                max={50000}
-                step={5}
-                tooltip="AI coding assistant tools over Months 1–6"
-                onChange={(vals) => updateBuild('aiCodingTools', vals)}
-              />
+                    <SliderWithInput
+                      label="Developer Salary"
+                      value={inputs.build.developerSalary}
+                      defaultValue={DEFAULTS.build.developerSalary}
+                      min={4000}
+                      max={15000}
+                      step={500}
+                      unit="RM/mo"
+                      tooltip="Full-stack developer salary during pilot months 4–6"
+                      onChange={(v) => updateBuild('developerSalary', v)}
+                    />
 
-              <MonthGridInput
-                label="AI model usage (testing and pilot)"
-                values={inputs.build.aiModelUsage}
-                defaultValues={DEFAULTS.build.aiModelUsage}
-                unit="RM"
-                min={0}
-                max={50000}
-                step={5}
-                tooltip="LLM API and inference usage during build, testing and pilot"
-                onChange={(vals) => updateBuild('aiModelUsage', vals)}
-              />
+                    <SliderWithInput
+                      label="Tech Lead Share (M4-M6)"
+                      value={inputs.build.techLeadShareAfterLaunch}
+                      defaultValue={DEFAULTS.build.techLeadShareAfterLaunch}
+                      min={0}
+                      max={50}
+                      step={5}
+                      unit="%"
+                      isPercent={true}
+                      tooltip="Share of Tech Lead time allocated in months 4–6 (default 15%)"
+                      onChange={(v) => updateBuild('techLeadShareAfterLaunch', v)}
+                    />
+                  </div>
 
-              <MonthGridInput
-                label="UI kit"
-                values={inputs.build.uiKit}
-                defaultValues={DEFAULTS.build.uiKit}
-                unit="RM"
-                min={0}
-                max={50000}
-                step={5}
-                tooltip="Commercial UI component libraries and design assets"
-                onChange={(vals) => updateBuild('uiKit', vals)}
-              />
+                  {/* Month Grids */}
+                  <MonthGridInput
+                    label="Security review and penetration test"
+                    values={inputs.build.securityReview}
+                    defaultValues={DEFAULTS.build.securityReview}
+                    unit="RM"
+                    min={0}
+                    max={50000}
+                    step={5}
+                    tooltip="Third-party penetration testing and security audit"
+                    onChange={(vals) => updateBuild('securityReview', vals)}
+                  />
 
-              <MonthGridInput
-                label="Payment gateway set-up"
-                values={inputs.build.paymentGatewaySetup}
-                defaultValues={DEFAULTS.build.paymentGatewaySetup}
-                unit="RM"
-                min={0}
-                max={50000}
-                step={5}
-                tooltip="Payment gateway onboarding, merchant account setup and escrow integration"
-                onChange={(vals) => updateBuild('paymentGatewaySetup', vals)}
-              />
+                  <MonthGridInput
+                    label="Cloud hosting"
+                    values={inputs.build.cloudHosting}
+                    defaultValues={DEFAULTS.build.cloudHosting}
+                    unit="RM"
+                    min={0}
+                    max={50000}
+                    step={5}
+                    tooltip="Already in operating costs; subtracted from the build line"
+                    onChange={(vals) => updateBuild('cloudHosting', vals)}
+                  />
 
-              <MonthGridInput
-                label="Security review and penetration test"
-                values={inputs.build.securityReview}
-                defaultValues={DEFAULTS.build.securityReview}
-                unit="RM"
-                min={0}
-                max={50000}
-                step={5}
-                tooltip="Third-party penetration testing and security audit"
-                onChange={(vals) => updateBuild('securityReview', vals)}
-              />
+                  <MonthGridInput
+                    label="AI coding tools"
+                    values={inputs.build.aiCodingTools}
+                    defaultValues={DEFAULTS.build.aiCodingTools}
+                    unit="RM"
+                    min={0}
+                    max={50000}
+                    step={5}
+                    tooltip="AI coding assistant tools over Months 1–6"
+                    onChange={(vals) => updateBuild('aiCodingTools', vals)}
+                  />
 
-              <MonthGridInput
-                label="Legal: PDPA, terms, PTPK data agreement"
-                values={inputs.build.legal}
-                defaultValues={DEFAULTS.build.legal}
-                unit="RM"
-                min={0}
-                max={50000}
-                step={5}
-                tooltip="Legal counsel fees for Personal Data Protection Act compliance, platform terms, and PTPK data agreement"
-                onChange={(vals) => updateBuild('legal', vals)}
-              />
+                  <MonthGridInput
+                    label="AI model usage"
+                    values={inputs.build.aiModelUsage}
+                    defaultValues={DEFAULTS.build.aiModelUsage}
+                    unit="RM"
+                    min={0}
+                    max={50000}
+                    step={5}
+                    tooltip="LLM API and inference usage during build, testing and pilot"
+                    onChange={(vals) => updateBuild('aiModelUsage', vals)}
+                  />
 
-              <div className="mt-4 rounded-xl border border-subtle bg-subtle/40 p-3.5 flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-ink block">
-                    Total Platform Build Cost
-                  </span>
-                  <span className="text-[11px] text-ink-muted">
-                    Months 1–6 initial investment
-                  </span>
+                  <MonthGridInput
+                    label="UI kit"
+                    values={inputs.build.uiKit}
+                    defaultValues={DEFAULTS.build.uiKit}
+                    unit="RM"
+                    min={0}
+                    max={50000}
+                    step={5}
+                    tooltip="Commercial UI component libraries and design assets"
+                    onChange={(vals) => updateBuild('uiKit', vals)}
+                  />
+
+                  <MonthGridInput
+                    label="Payment gateway set-up"
+                    values={inputs.build.paymentGatewaySetup}
+                    defaultValues={DEFAULTS.build.paymentGatewaySetup}
+                    unit="RM"
+                    min={0}
+                    max={50000}
+                    step={5}
+                    tooltip="Payment gateway onboarding, merchant account setup and escrow integration"
+                    onChange={(vals) => updateBuild('paymentGatewaySetup', vals)}
+                  />
+
+                  {/* Over-cap warning */}
+                  {isOverCap && (
+                    <div className="mt-2 text-[11px] text-warning bg-warning/10 border border-warning/20 p-2.5 rounded-xl font-medium">
+                      Build costs exceed the cap by RM {Math.round(overCapAmount).toLocaleString()}; contingency is zero.
+                    </div>
+                  )}
+
+                  {/* Summary under Section 8 */}
+                  <div className="mt-3 rounded-xl border border-subtle bg-subtle/30 p-3.5 space-y-2 text-xs">
+                    <div className="font-semibold text-ink border-b border-subtle/50 pb-1.5">
+                      Platform Build Summary
+                    </div>
+                    <div className="flex justify-between items-center text-ink-muted">
+                      <span>Subtotal</span>
+                      <span className="font-mono-numbers text-ink">{formatCurrency(subtotalSum, 0)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-ink-muted">
+                      <span>Contingency (balance to cap)</span>
+                      <span className="font-mono-numbers text-ink">{formatCurrency(buildContingency, 0)}</span>
+                    </div>
+                    <div className="flex justify-between items-center font-medium text-ink pt-1 border-t border-subtle/40">
+                      <span>Total project cost</span>
+                      <span className="font-mono-numbers">{formatCurrency(buildProjectTotal, 0)}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-ink-muted">
+                      <span>Less cloud</span>
+                      <span className="font-mono-numbers text-negative">−{formatCurrency(cloudHostingTotal, 0)}</span>
+                    </div>
+                    <div className="flex justify-between items-center font-bold text-ink pt-2 border-t border-subtle text-sm">
+                      <span>Build cost added to projection</span>
+                      <span className="font-mono-numbers text-accent">{formatCurrency(buildCostAdded, 0)}</span>
+                    </div>
+                  </div>
                 </div>
-                <span className="text-sm font-bold font-mono-numbers text-ink">
-                  {formatCurrency(buildTotal, 0)}
-                </span>
-              </div>
+              )}
             </div>
-          )}
-        </div>
+          );
+        })()}
       </div>
     </div>
   );
